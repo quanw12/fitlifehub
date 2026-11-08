@@ -54,7 +54,7 @@ public class TonKhoRepository(ISqlDb db)
     public Task<DataTable> TheKho(string maSp, string maCn, DateOnly tu, DateOnly den) => db.QueryAsync(
         @"SELECT thoi_gian_gd, loai_gd, so_luong_thay_doi, don_gia, ma_hd
             FROM dbo.nhat_ky_ton_kho
-           WHERE ma_sp = @ma_sp AND ma_cn = @ma_cn AND thoi_gian_gd >= @tu AND thoi_gian_gd < @den
+           WHERE ma_sp = @ma_sp AND ma_cn = @ma_cn AND thoi_gian_gd >= CAST(@tu AS DATETIME2(0)) AND thoi_gian_gd < CAST(@den AS DATETIME2(0))
            ORDER BY thoi_gian_gd",
         p => { p.Ma("@ma_sp", maSp); p.Ma("@ma_cn", maCn); p.ThoiDiem("@tu", tu); p.ThoiDiem("@den", den); });
 
@@ -62,7 +62,7 @@ public class TonKhoRepository(ISqlDb db)
     public Task<DataTable> BanChay(string maCn, DateOnly tu, DateOnly den) => db.QueryAsync(
         @"SELECT TOP (10) n.ma_sp, p.ten_sp, so_ban = -SUM(n.so_luong_thay_doi), doanh_thu = -SUM(n.so_luong_thay_doi * n.don_gia)
             FROM dbo.nhat_ky_ton_kho n JOIN dbo.san_pham p ON p.ma_sp = n.ma_sp
-           WHERE n.loai_gd = 'xuat_ban' AND n.ma_cn = @ma_cn AND n.thoi_gian_gd >= @tu AND n.thoi_gian_gd < @den
+           WHERE n.loai_gd = 'xuat_ban' AND n.ma_cn = @ma_cn AND n.thoi_gian_gd >= CAST(@tu AS DATETIME2(0)) AND n.thoi_gian_gd < CAST(@den AS DATETIME2(0))
            GROUP BY n.ma_sp, p.ten_sp ORDER BY so_ban DESC",
         p => { p.Ma("@ma_cn", maCn); p.ThoiDiem("@tu", tu); p.ThoiDiem("@den", den); });
 }
@@ -82,7 +82,7 @@ public class HoaHongRepository(ISqlDb db)
             JOIN dbo.buoi_day_pt b ON b.ma_nv = l.ma_nv AND b.thoi_gian_bd_thuc_te >= l.tu_ngay
                                   AND (l.den_ngay IS NULL OR b.thoi_gian_bd_thuc_te < l.den_ngay)
            WHERE l.chuc_vu = 'hlv' AND l.tu_ngay < @den AND (l.den_ngay IS NULL OR l.den_ngay > @tu)
-             AND b.thoi_gian_bd_thuc_te >= @tu AND b.thoi_gian_bd_thuc_te < @den AND b.ma_cn <> l.ma_cn
+             AND b.thoi_gian_bd_thuc_te >= CAST(@tu AS DATETIME2(0)) AND b.thoi_gian_bd_thuc_te < CAST(@den AS DATETIME2(0)) AND b.ma_cn <> l.ma_cn
            ORDER BY b.thoi_gian_bd_thuc_te",
         p => { p.ThoiDiem("@tu", tu); p.ThoiDiem("@den", den); });
 }

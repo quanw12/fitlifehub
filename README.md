@@ -9,7 +9,7 @@ Nhóm ADB.24C03.09 (Clean4rchitecture). SQL Server, ASP.NET Core MVC.
 | CSDL tổng 25 bảng, thứ tự sinh dữ liệu | Xong, đã chạy trên SQL Server 2025 Express |
 | Mảng Quân: dữ liệu, thủ tục, VĐ5, đo TRƯỚC/SAU | Xong trên dữ liệu tạm |
 | Công cụ đo benchmark dùng chung | Xong |
-| App, module M4 | Đã viết, **chưa biên dịch** vì máy chưa có .NET 8 SDK |
+| App, module M4 | Build được và đã chạy thử các trang M4 trên dữ liệu trong SQL Server |
 | Dữ liệu và giải pháp mảng Thuận, Phong, Thanh | Chờ các bạn |
 
 ## Việc cần các bạn phối hợp
@@ -37,4 +37,6 @@ cd app/FitLifeHub.App
 dotnet run
 ```
 
-Cần .NET 8 SDK. Sửa chuỗi kết nối trong `appsettings.json` nếu instance không phải `localhost\SQLEXPRESS`. Module M4 gồm nhân sự, tra cứu theo thời điểm, điều chuyển, tồn kho, thẻ kho, bán chạy, dashboard hoa hồng. M1 đến M3 thêm controller và repository theo cùng mẫu. Khai báo tham số bằng `Data/ThamSo.cs`, không dùng `AddWithValue` cho cột VARCHAR.
+Cần .NET 8 SDK. Sửa chuỗi kết nối trong `appsettings.json` nếu instance không phải `localhost\SQLEXPRESS`. Module M4 gồm nhân sự, tra cứu theo thời điểm, điều chuyển, tồn kho, thẻ kho, bán chạy, dashboard hoa hồng. M1 đến M3 thêm controller và repository theo cùng mẫu. Khai báo tham số bằng `Data/ThamSo.cs`, không dùng `AddWithValue` cho cột VARCHAR. Với cột `DATETIME2(0)`, viết `CAST(@tham_so AS DATETIME2(0))` trong câu SQL vì SqlClient luôn gửi `datetime2(7)`.
+
+Trên máy thiếu RAM, SQL Server Express có thể chờ `SLEEP_BPOOL_STEAL` và trang tải chậm hoặc hết thời gian chờ 30 giây. Khi demo, nên đóng bớt ứng dụng nặng.
