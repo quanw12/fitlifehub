@@ -1,0 +1,8 @@
+<h2>Thẻ kho</h2>
+<form class="inline" method="get" asp-action="TheKho">
+    <div><label>Mã sản phẩm</label><input name="maSp" value="@ViewBag.MaSp" placeholder="SP005" /></div>
+    <partial name="_ChonChiNhanh" />
+    <div><label>Tháng (ngày đầu tháng)</label><input type="date" name="thang" value="@(((DateOnly)ViewBag.Thang).ToString("yyyy-MM-dd"))" /></div>
+    <button>Xem</button>
+</form>
+<partial name="_Bang" model="(DataTable)ViewBag.Rows" />

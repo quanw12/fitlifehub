@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FitLife Hub</title>
+    <style>
+        body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f4f6f8; }
+        header { background: #0b3d64; color: #fff; padding: 10px 24px; }
+        header a { color: #dce7f2; text-decoration: none; margin-right: 18px; font-size: 15px; }
+        header a:hover { color: #fff; text-decoration: underline; }
+        .brand { font-weight: 700; margin-right: 28px; font-size: 17px; color: #fff; }
+        main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+        h2 { color: #0b3d64; }
+        form.inline { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+        label { display: block; font-size: 12px; color: #52606d; margin-bottom: 3px; }
+        select, input { padding: 6px 8px; border: 1px solid #b6c2cf; border-radius: 4px; font-size: 14px; }
+        button { background: #0b6ec4; border: 0; color: #fff; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #095a9f; }
+        table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+        th { background: #eef2f6; text-align: left; }
+        th, td { border: 1px solid #dde3ea; padding: 6px 10px; }
+        tr.warn td { background: #fff3cd; }
+        .ok { color: #14691f; background: #d9f2dc; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; }
+        .err { color: #8a1f1f; background: #f8d7da; padding: 8px 12px; border-radius: 4px; margin-bottom: 12px; }
+        .cards { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+        .card { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 14px 18px; min-width: 200px; }
+        .card b { font-size: 24px; color: #0b3d64; display: block; }
+        section { margin-bottom: 28px; }
+    </style>
+</head>
+<body>
+    <header>
+        <span class="brand">FitLife Hub</span>
+        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+        <a asp-controller="NhanSu" asp-action="Index">Nhân sự</a>
+        <a asp-controller="NhanSu" asp-action="TaiThoiDiem">NV tại thời điểm (VĐ5)</a>
+        <a asp-controller="TonKho" asp-action="Index">Tồn kho</a>
+        <a asp-controller="TonKho" asp-action="TheKho">Thẻ kho</a>
+        <a asp-controller="TonKho" asp-action="BanChay">Bán chạy</a>
+        <a asp-controller="NhanSu" asp-action="LichSu">Điều chuyển</a>
+        <a asp-controller="Dashboard" asp-action="Index">Dashboard (M4)</a>
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+</body>
+</html>

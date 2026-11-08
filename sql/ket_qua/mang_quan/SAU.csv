@@ -1,0 +1,11 @@
+﻿id,tan_suat,mo_ta,elapsed_ms_trung_vi,cpu_ms_trung_vi,elapsed_ms_min,elapsed_ms_max,logical_reads,so_dong,cost,toan_tu,so_lan
+QM01,"Cao, 400-800 lần/ngày (QT-F09)",Xem tồn kho của một chi nhánh,2,1,2,3,5,60,0.0245,"Sort×1, Merge Join×1, Clustered Index Scan×1, Index Seek×1",5
+QM02,"Cao, 40-80 lần/ngày (QT-F02)",Nhân sự đang làm tại một chi nhánh,1,0,0,1,2,23,0.0033,Index Seek×1,5
+QM03,"Cao, 12 báo cáo/ngày (QT-F14)",Thẻ kho một sản phẩm tại một chi nhánh trong tháng,1,0,1,2,5,16,0.0065,Index Seek×1,5
+QM04,"Trung bình, 12 báo cáo/ngày (QT-F14)",Top 10 sản phẩm bán chạy của chi nhánh trong tháng,9,7,7,9,43,10,0.0781,"Compute Scalar×3, Sort×2, Merge Join×1, Clustered Index Scan×1, Stream Aggregate×1, Index Seek×1",5
+QM05,"Thấp, 1-2 lần/tháng (QT-F14)",Doanh thu hàng hóa theo chi nhánh trong quý,88,87,87,93,693,12,0.8298,"Compute Scalar×2, Sort×1, Hash Match×1, Index Scan×1",5
+QM06,"Thấp, 1-2 lần/tháng (QT-F07)",Một PT thuộc chi nhánh nào tại ngày T,1,0,0,1,2,1,0.0033,"Top×1, Index Seek×1",5
+QM07A,"VĐ5, cách cũ, kết quả SAI",Hoa hồng tháng theo chi nhánh hiện tại của PT,55,51,54,58,565,12,0.7331,"Compute Scalar×2, Hash Match×2, Sort×1, Nested Loops×1, Clustered Index Scan×1, Index Seek×1, Index Scan×1",5
+QM07B,"VĐ5, thấp, 1-2 lần/tháng, 4.500-12.000 buổi",Hoa hồng tháng theo chi nhánh công tác tại ngày dạy,43,32,39,60,240,12,0.4431,"Compute Scalar×2, Stream Aggregate×1, Nested Loops×1, Sort×1, Hash Match×1, Clustered Index Scan×1, Index Scan×1, Index Seek×1",5
+QM07C,"VĐ5, đối chứng",Hoa hồng tháng bằng CROSS APPLY từng buổi (đúng nhưng seek theo từng dòng),128,125,120,162,14767,12,1.8092,"Compute Scalar×2, Nested Loops×2, Sort×1, Hash Match×1, Index Scan×1, Top×1, Index Seek×1, Clustered Index Seek×1",5
+QM08,"VĐ5, thấp, 1-2 lần/tháng (RB-Q14)",Đối soát buổi dạy lệch chi nhánh công tác trong tháng,36,24,33,46,238,98,0.4672,"Sort×1, Nested Loops×1, Index Scan×1, Index Seek×1",5

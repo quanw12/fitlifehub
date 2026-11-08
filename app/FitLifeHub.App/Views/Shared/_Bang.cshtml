@@ -1,0 +1,21 @@
+@model DataTable
+@if (Model.Rows.Count == 0)
+{
+    <p><i>Chưa có dữ liệu. Chọn điều kiện rồi bấm Xem.</i></p>
+}
+else
+{
+    <p>@Model.Rows.Count dòng</p>
+    <table>
+        <tr>@foreach (DataColumn c in Model.Columns) { <th>@c.ColumnName</th> }</tr>
+        @foreach (DataRow r in Model.Rows)
+        {
+            <tr>@foreach (DataColumn c in Model.Columns)
+                {
+                    var v = r[c];
+                    <td>@(v is DateTime d ? (d.TimeOfDay == TimeSpan.Zero ? d.ToString("dd/MM/yyyy") : d.ToString("dd/MM/yyyy HH:mm")) : v is decimal m ? m.ToString("N0") : v.ToString())</td>
+                }
+            </tr>
+        }
+    </table>
+}

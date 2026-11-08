@@ -1,0 +1,23 @@
+<h2>Lịch sử công tác và điều chuyển</h2>
+@if (TempData["Ok"] is string ok) { <div class="ok">@ok</div> }
+@if (TempData["Err"] is string err) { <div class="err">@err</div> }
+<form class="inline" method="get" asp-action="LichSu">
+    <div><label>Mã nhân viên</label><input name="maNv" value="@ViewBag.MaNv" placeholder="NV0007" /></div>
+    <button>Xem</button>
+</form>
+<partial name="_Bang" model="(DataTable)ViewBag.Rows" />
+@if (!string.IsNullOrEmpty(ViewBag.MaNv as string))
+{
+    <h3>Điều chuyển</h3>
+    <form class="inline" method="post" asp-action="DieuChuyen">
+        <input type="hidden" name="maNv" value="@ViewBag.MaNv" />
+        <div><label>Chi nhánh mới</label>
+            <select name="maCnMoi">
+                @foreach (DataRow r in ((DataTable)ViewBag.ChiNhanh).Rows) { <option value="@r["ma_cn"]">@r["ma_cn"] - @r["ten_cn"]</option> }
+            </select>
+        </div>
+        <div><label>Ngày hiệu lực</label><input type="date" name="ngay" required /></div>
+        <div><label>Ghi chú</label><input name="ghiChu" /></div>
+        <button>Ghi nhận</button>
+    </form>
+}

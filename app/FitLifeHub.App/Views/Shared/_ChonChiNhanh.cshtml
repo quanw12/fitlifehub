@@ -1,0 +1,10 @@
+@{ var dangChon = ViewBag.MaCn as string; }
+<div><label>Chi nhánh</label>
+    <select name="maCn">
+        @foreach (DataRow r in ((DataTable)ViewBag.ChiNhanh).Rows)
+        {
+            var ma = (string)r["ma_cn"];
+            <option value="@ma" selected="@(ma == dangChon)">@ma - @r["ten_cn"]</option>
+        }
+    </select>
+</div>

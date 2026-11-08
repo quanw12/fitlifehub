@@ -1,0 +1,9 @@
+<h2>Dashboard nhân sự, tồn kho, hoa hồng</h2>
+<form class="inline" method="get" asp-action="Index">
+    <div><label>Tháng (ngày đầu tháng)</label><input type="date" name="thang" value="@(((DateOnly)ViewBag.Thang).ToString("yyyy-MM-dd"))" /></div>
+    <button>Xem</button>
+</form>
+<section><h3>Nhân sự theo chi nhánh</h3><partial name="_Bang" model="(DataTable)ViewBag.NhanSu" /></section>
+<section><h3>Hoa hồng PT theo chi nhánh công tác tại ngày dạy</h3><partial name="_Bang" model="(DataTable)ViewBag.HoaHong" /></section>
+<section><h3>Đối soát buổi dạy lệch chi nhánh công tác</h3><partial name="_Bang" model="(DataTable)ViewBag.DoiSoat" /></section>
+<section><h3>Sản phẩm cần nhập</h3><partial name="_Bang" model="(DataTable)ViewBag.CanhBao" /></section>

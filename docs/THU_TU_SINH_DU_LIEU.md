@@ -1,0 +1,44 @@
+# Thứ tự tạo bảng và sinh dữ liệu theo khóa ngoại
+
+Script `sql/00_tao_csdl_tong.sql` tạo 25 bảng đúng theo thứ tự dưới đây. Sinh dữ liệu theo cùng thứ tự thì không vi phạm khóa ngoại.
+
+| Tầng | Bảng | Phụ trách sinh dữ liệu |
+|---|---|---|
+| 1 | `chi_nhanh`, `dich_vu`, `san_pham` | Quân |
+| 1 | `hoi_vien`, `goi_dich_vu` | Thuận |
+| 1 | `hang_thanh_vien`, `loyalty_job` | Thanh |
+| 2 | `chi_nhanh_dich_vu`, `nhan_vien`, `ton_kho` | Quân |
+| 2 | `cua_kiem_soat` | Thuận |
+| 2 | `loyalty_hoi_vien`, `doanh_thu_ngay` | Thanh |
+| 3 | `lich_su_cong_tac` | Quân |
+| 3 | `hlv` | Phong |
+| 3 | `hoa_don` | Thanh |
+| 4 | `chi_tiet_hoa_don`, `thanh_toan`, `lich_su_diem` | Thanh |
+| 4 | `nhat_ky_ton_kho` (cần `hoa_don`, `chi_tiet_hoa_don`) | Quân |
+| 4 | `dang_ky_goi` (cần `chi_tiet_hoa_don`), `check_in` | Thuận |
+| 5 | `lich_hen_pt`, `buoi_day_pt`, `danh_gia_hlv` | Phong |
+
+## Chạy từ đầu
+
+| Bước | File | Ghi chú |
+|---|---|---|
+| 1 | `sql/00_tao_csdl_tong.sql` | Xóa và tạo lại CSDL `FitLifeHub` |
+| 2 | `sql/01_du_lieu_nen_nhan_su_kho.sql` | Chi nhánh, nhân sự, sản phẩm |
+| 3 | `sql/tam_thoi/02_TAM_du_lieu_mang_khac.sql` | **Tạm thời.** Thay bằng script của Thuận, Phong, Thanh khi có |
+| 4 | `sql/03_sinh_nhat_ky_ton_kho.sql` | Chạy sau khi đã có hóa đơn. Chạy lại được khi hóa đơn đổi |
+| 5 | `sql/04_doi_tuong_nhan_su_kho.sql` | Trigger, hàm, thủ tục |
+| 6 | `sql/99_kiem_tra_toan_ven.sql` | Mọi dòng `so_loi` phải bằng 0 |
+
+Trigger `trg_lsct_chong_chong_lan` được tạo ở bước 5, sau khi nạp dữ liệu, để nạp hàng loạt không bị chậm. Bước 6 kiểm tra lại các quy tắc mà trigger sẽ bảo vệ.
+
+## Lệnh chạy
+
+```bash
+sqlcmd -S localhost\SQLEXPRESS -E -C -f 65001 -b -i sql/00_tao_csdl_tong.sql
+```
+
+Tham số `-f 65001` bắt buộc để giữ đúng tiếng Việt.
+
+## Quy ước khi viết script sinh dữ liệu
+
+Dùng `seed.rng('khoa', n)` thay cho `NEWID()` để mọi máy sinh ra cùng dữ liệu, số đo so sánh được giữa các thành viên. Dùng `seed.so` làm bảng số. Không sinh dãy số bằng cross join `sys.all_objects` vì trên SQL Server Express câu lệnh có thể chờ cấp bộ nhớ rất lâu. Bảng tạm khai báo tay phải có `COLLATE DATABASE_DEFAULT` ở cột chuỗi.

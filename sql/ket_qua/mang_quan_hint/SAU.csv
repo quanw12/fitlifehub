@@ -1,0 +1,2 @@
+﻿id,tan_suat,mo_ta,elapsed_ms_trung_vi,cpu_ms_trung_vi,elapsed_ms_min,elapsed_ms_max,logical_reads,so_dong,cost,toan_tu,so_lan
+QM05H,"Thấp, 1-2 lần/tháng (QT-F14)","Doanh thu hàng hóa theo chi nhánh trong quý, ép chỉ mục lọc",47,45,42,50,112,12,0.2454,"Compute Scalar×2, Sort×1, Hash Match×1, Index Seek×1",5
