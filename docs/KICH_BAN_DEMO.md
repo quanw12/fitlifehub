@@ -38,9 +38,9 @@ Thời gian có thể khác khi demo. Logical reads ổn định hơn.
 | Bước | Thao tác | Kết quả cần thấy |
 |---|---|---|
 | 1 | Trang Điều chuyển, chọn đúng chi nhánh hiện tại | Báo chi nhánh đích trùng chi nhánh hiện tại, không đổi dữ liệu |
-| 2 | Chạy `sql/07_kiem_thu_nghiep_vu.sql` | 14/14 ca DAT, gồm từ chối điều chuyển khi còn lịch PT |
+| 2 | Chạy `sql/07_kiem_thu_nghiep_vu.sql` | 21/21 ca DAT, gồm từ chối điều chuyển nhân sự khi còn lịch PT, bộ khóa ghép của nhật ký và số tồn khi chuyển hàng bị từ chối |
 | 3 | Chạy `bash tools/test_ban_dong_thoi.sh` (K8) | 10/10 vòng, đúng một quầy bán được món cuối |
 
 ## Kiểm thử app đã thực hiện
 
-Đã chạy các trang M4 với dữ liệu trong SQL Server, gồm form điều chuyển thành công và bị từ chối. Chưa kiểm thử tích hợp với M1, M2, M3 vì các module này chưa có.
+Đã kiểm qua HTTP tám tuyến GET của M4 và ba ca POST. Form chặn ngày sai định dạng, báo lỗi nếu chọn chi nhánh đang công tác và cập nhật được hai giai đoạn khi điều chuyển thành công. Kiểm thử liên phân hệ được thực hiện sau khi ghép M1, M2 và M3.

@@ -221,8 +221,8 @@ CREATE TABLE dbo.lich_su_diem (
 );
 CREATE TABLE dbo.nhat_ky_ton_kho (
     ma_giao_dich      VARCHAR(20)   NOT NULL CONSTRAINT QT_KT12 PRIMARY KEY,
-    ma_sp             VARCHAR(20)   NOT NULL CONSTRAINT QT_FK04_nk_sp REFERENCES dbo.san_pham(ma_sp),
-    ma_cn             VARCHAR(20)   NOT NULL CONSTRAINT QT_FK04_nk_cn REFERENCES dbo.chi_nhanh(ma_cn),
+    ma_sp             VARCHAR(20)   NOT NULL,
+    ma_cn             VARCHAR(20)   NOT NULL,
     ma_nv             VARCHAR(20)   NULL CONSTRAINT QT_FK08 REFERENCES dbo.nhan_vien(ma_nv),
     ma_hd             VARCHAR(20)   NULL CONSTRAINT QT_FK05 REFERENCES dbo.hoa_don(ma_hd),
     thoi_gian_gd      DATETIME2(0)  NOT NULL,
@@ -231,6 +231,7 @@ CREATE TABLE dbo.nhat_ky_ton_kho (
     don_gia           DECIMAL(12,0) NOT NULL,
     ma_phieu          VARCHAR(30)   NULL,
     ghi_chu           NVARCHAR(255) NULL,
+    CONSTRAINT QT_FK04_nk_ton FOREIGN KEY (ma_sp, ma_cn) REFERENCES dbo.ton_kho(ma_sp, ma_cn),
     CONSTRAINT QT_CK13 CHECK ((loai_gd = 'nhap' AND so_luong_thay_doi > 0) OR (loai_gd = 'xuat_ban' AND so_luong_thay_doi < 0)
                            OR (loai_gd = 'hoan_huy' AND so_luong_thay_doi > 0) OR loai_gd IN ('dieu_chuyen','kiem_ke')),
     CONSTRAINT RB_Q09 CHECK (loai_gd NOT IN ('xuat_ban','hoan_huy') OR ma_hd IS NOT NULL),

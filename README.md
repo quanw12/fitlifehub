@@ -2,6 +2,10 @@
 
 Nhóm ADB.24C03.09 (Clean4rchitecture). SQL Server, ASP.NET Core MVC.
 
+## Hồ sơ tổng kết
+
+Mở [danh mục hồ sơ](docs/nop/README.md) để lấy báo cáo Word, ERD và minh chứng. [Báo cáo tổng kết](docs/nop/FitLifeHub_BaoCao_TongKet.docx) là bản tích hợp hiện tại. Phần cài đặt và số đo của M1–M3 sẽ được điền khi nhóm ghép các phân hệ.
+
 ## Trạng thái
 
 | Phần | Trạng thái |

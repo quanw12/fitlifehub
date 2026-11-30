@@ -14,7 +14,7 @@ Script `sql/00_tao_csdl_tong.sql` tạo 25 bảng đúng theo thứ tự dưới
 | 3 | `hlv` | Phong |
 | 3 | `hoa_don` | Thanh |
 | 4 | `chi_tiet_hoa_don`, `thanh_toan`, `lich_su_diem` | Thanh |
-| 4 | `nhat_ky_ton_kho` (cần `hoa_don`, `chi_tiet_hoa_don`) | Quân |
+| 4 | `nhat_ky_ton_kho` (cần cặp `ton_kho` đã tạo, `hoa_don` và `chi_tiet_hoa_don` để sinh dữ liệu bán) | Quân |
 | 4 | `dang_ky_goi` (cần `chi_tiet_hoa_don`), `check_in` | Thuận |
 | 5 | `lich_hen_pt`, `buoi_day_pt`, `danh_gia_hlv` | Phong |
 
@@ -30,6 +30,8 @@ Script `sql/00_tao_csdl_tong.sql` tạo 25 bảng đúng theo thứ tự dưới
 | 6 | `sql/99_kiem_tra_toan_ven.sql` | Mọi dòng `so_loi` phải bằng 0 |
 
 Trigger `trg_lsct_chong_chong_lan` được tạo ở bước 5, sau khi nạp dữ liệu, để nạp hàng loạt không bị chậm. Bước 6 kiểm tra lại các quy tắc mà trigger sẽ bảo vệ.
+
+Nếu đang dùng CSDL từ bản trước, có thể chạy riêng bước 5 để thêm khóa ngoại ghép `QT_FK04_nk_ton`. SQL Server kiểm tra các bản ghi nhật ký hiện có trước khi thay hai khóa ngoại riêng. Nếu kiểm tra lỗi, đối chiếu các cặp `(ma_sp, ma_cn)` của nhật ký với `ton_kho` rồi chạy lại bước 5.
 
 ## Lệnh chạy
 

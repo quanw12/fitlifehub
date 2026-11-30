@@ -87,6 +87,65 @@ END TRY BEGIN CATCH
     INSERT @kq VALUES (N'RB-Q06 chặn trừ vượt tồn', CASE WHEN ERROR_NUMBER() = 50510 THEN 'DAT' ELSE 'KHONG DAT' END, ERROR_MESSAGE());
 END CATCH;
 
+/* RB-Q07: một chi nhánh và sản phẩm tồn tại riêng vẫn chưa tạo thành một cặp tồn. */
+BEGIN TRY
+    INSERT dbo.nhat_ky_ton_kho(ma_giao_dich, ma_sp, ma_cn, thoi_gian_gd, loai_gd, so_luong_thay_doi, don_gia)
+    VALUES ('NKTESTCAP','SPTEST','CN05',SYSDATETIME(),'nhap',1,60000);
+    INSERT @kq VALUES (N'RB-Q07 bắt buộc cặp tồn tồn tại', 'KHONG DAT', N'Không báo lỗi');
+END TRY BEGIN CATCH
+    INSERT @kq VALUES (N'RB-Q07 bắt buộc cặp tồn tồn tại', CASE WHEN ERROR_NUMBER() = 547 AND ERROR_MESSAGE() LIKE '%QT_FK04_nk_ton%' THEN 'DAT' ELSE 'KHONG DAT' END, ERROR_MESSAGE());
+END CATCH;
+
+BEGIN TRY
+    EXEC dbo.sp_dieu_chuyen_hang 'SPTEST','CN01','CN01',1,'NV0051','PDCTEST3';
+    INSERT @kq VALUES (N'RB-Q08 chặn nguồn và đích trùng nhau', 'KHONG DAT', N'Không báo lỗi');
+END TRY BEGIN CATCH
+    INSERT @kq VALUES (N'RB-Q08 chặn nguồn và đích trùng nhau', CASE WHEN ERROR_NUMBER() = 50515 THEN 'DAT' ELSE 'KHONG DAT' END, ERROR_MESSAGE());
+END CATCH;
+
+BEGIN TRY
+    EXEC dbo.sp_dieu_chuyen_hang 'SPTEST','CN01','CN02',1,'NV0051','PDCTEST';
+    INSERT @kq VALUES (N'RB-Q08 chặn ghi lại cùng phiếu', 'KHONG DAT', N'Không báo lỗi');
+END TRY BEGIN CATCH
+    INSERT @kq VALUES (N'RB-Q08 chặn ghi lại cùng phiếu', CASE WHEN ERROR_NUMBER() = 50517 THEN 'DAT' ELSE 'KHONG DAT' END, ERROR_MESSAGE());
+END CATCH;
+
+BEGIN TRY
+    EXEC dbo.sp_dieu_chuyen_hang 'SPTEST','CN01','CN05',1,'NV0051','PDCTEST4';
+    INSERT @kq VALUES (N'RB-Q08 thiếu cặp tồn đích không thay đổi kho', 'KHONG DAT', N'Không báo lỗi');
+END TRY BEGIN CATCH
+    INSERT @kq SELECT N'RB-Q08 thiếu cặp tồn đích không thay đổi kho',
+        CASE WHEN ERROR_NUMBER() = 50510 AND so_luong = 5
+            AND NOT EXISTS (SELECT 1 FROM dbo.nhat_ky_ton_kho WHERE ma_phieu = 'PDCTEST4')
+            THEN 'DAT' ELSE 'KHONG DAT' END, ERROR_MESSAGE()
+    FROM dbo.ton_kho WHERE ma_sp = 'SPTEST' AND ma_cn = 'CN01';
+END CATCH;
+
+BEGIN TRY
+    EXEC dbo.sp_kiem_ke 'SPTEST','CN05',1,'NV0051',N'Chưa có tồn';
+    INSERT @kq VALUES (N'Kiểm kê báo lỗi khi thiếu cặp tồn', 'KHONG DAT', N'Không báo lỗi');
+END TRY BEGIN CATCH
+    INSERT @kq VALUES (N'Kiểm kê báo lỗi khi thiếu cặp tồn', CASE WHEN ERROR_NUMBER() = 50510 THEN 'DAT' ELSE 'KHONG DAT' END, ERROR_MESSAGE());
+END CATCH;
+
+BEGIN TRY
+    EXEC dbo.sp_kiem_ke 'SPTEST','CN01',6,'NV0051',N'  ';
+    INSERT @kq VALUES (N'RB-Q15 chênh lệch kiểm kê cần có lý do', 'KHONG DAT', N'Không báo lỗi');
+END TRY BEGIN CATCH
+    INSERT @kq SELECT N'RB-Q15 chênh lệch kiểm kê cần có lý do',
+        CASE WHEN ERROR_NUMBER() = 50514 AND so_luong = 5 THEN 'DAT' ELSE 'KHONG DAT' END, ERROR_MESSAGE()
+    FROM dbo.ton_kho WHERE ma_sp = 'SPTEST' AND ma_cn = 'CN01';
+END CATCH;
+
+BEGIN TRY
+    EXEC dbo.sp_ghi_bien_dong_ton 'SPTEST','CN01',-1,'xuat_ban',100000,NULL,'HD0000001';
+    INSERT @kq VALUES (N'RB-Q17 dòng xuất phải khớp nhân viên hóa đơn', 'KHONG DAT', N'Không báo lỗi');
+END TRY BEGIN CATCH
+    INSERT @kq SELECT N'RB-Q17 dòng xuất phải khớp nhân viên hóa đơn',
+        CASE WHEN ERROR_NUMBER() = 50519 AND so_luong = 5 THEN 'DAT' ELSE 'KHONG DAT' END, ERROR_MESSAGE()
+    FROM dbo.ton_kho WHERE ma_sp = 'SPTEST' AND ma_cn = 'CN01';
+END CATCH;
+
 /* Dọn dữ liệu test. */
 DELETE dbo.nhat_ky_ton_kho WHERE ma_sp = 'SPTEST';
 DELETE dbo.ton_kho WHERE ma_sp = 'SPTEST';
@@ -99,4 +158,6 @@ DELETE dbo.nhan_vien WHERE ma_nv = 'NVTEST';
 
 SELECT stt, ket_qua, ca, chi_tiet FROM @kq ORDER BY stt;
 SELECT tong = COUNT(*), dat = SUM(CASE WHEN ket_qua = 'DAT' THEN 1 ELSE 0 END) FROM @kq;
+IF (SELECT COUNT(*) FROM @kq) <> 21 OR EXISTS (SELECT 1 FROM @kq WHERE ket_qua <> 'DAT')
+    THROW 50590, N'Kiểm thử mảng Nhân sự và Tồn kho chưa đạt đủ 21 ca.', 1;
 GO

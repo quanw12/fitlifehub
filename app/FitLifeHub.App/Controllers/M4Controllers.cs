@@ -8,10 +8,10 @@ namespace FitLifeHub.App.Controllers;
 internal static class Ky
 {
     /// <summary>Mặc định xem tháng liền trước.</summary>
-    public static DateOnly ThangTruoc()
+    public static DateOnly DauThang(DateOnly? ngay)
     {
-        var h = DateOnly.FromDateTime(DateTime.Today);
-        return new DateOnly(h.Year, h.Month, 1).AddMonths(-1);
+        var h = ngay ?? DateOnly.FromDateTime(DateTime.Today).AddMonths(-1);
+        return new DateOnly(h.Year, h.Month, 1);
     }
 }
 
@@ -43,11 +43,20 @@ public class NhanSuController(ChiNhanhRepository cn, NhanSuRepository ns) : Cont
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> DieuChuyen(string maNv, string maCnMoi, DateOnly ngay, string? ghiChu)
+    public async Task<IActionResult> DieuChuyen(string? maNv, string? maCnMoi, DateOnly? ngay, string? ghiChu)
     {
+        maNv = maNv?.Trim();
+        maCnMoi = maCnMoi?.Trim();
+        if (!ModelState.IsValid || string.IsNullOrEmpty(maNv) || maNv.Length > 20 ||
+            string.IsNullOrEmpty(maCnMoi) || maCnMoi.Length > 20 || ngay is null || ghiChu?.Length > 255)
+        {
+            TempData["Err"] = "Kiểm tra mã nhân viên, chi nhánh đích và ngày hiệu lực. Ghi chú tối đa 255 ký tự.";
+            return RedirectToAction(nameof(LichSu), new { maNv });
+        }
+
         try
         {
-            await ns.DieuChuyen(maNv, maCnMoi, ngay, ghiChu);
+            await ns.DieuChuyen(maNv, maCnMoi, ngay.Value, ghiChu);
             TempData["Ok"] = $"Đã điều chuyển {maNv} sang {maCnMoi} từ ngày {ngay:dd/MM/yyyy}.";
         }
         catch (Microsoft.Data.SqlClient.SqlException ex)
@@ -71,7 +80,7 @@ public class TonKhoController(ChiNhanhRepository cn, TonKhoRepository tk) : Cont
 
     public async Task<IActionResult> TheKho(string? maSp, string? maCn, DateOnly? thang)
     {
-        var t = thang ?? Ky.ThangTruoc();
+        var t = Ky.DauThang(thang);
         ViewBag.ChiNhanh = await cn.LayTatCa();
         ViewBag.MaSp = maSp; ViewBag.MaCn = maCn; ViewBag.Thang = t;
         ViewBag.Rows = string.IsNullOrEmpty(maSp) || string.IsNullOrEmpty(maCn)
@@ -81,7 +90,7 @@ public class TonKhoController(ChiNhanhRepository cn, TonKhoRepository tk) : Cont
 
     public async Task<IActionResult> BanChay(string? maCn, DateOnly? thang)
     {
-        var t = thang ?? Ky.ThangTruoc();
+        var t = Ky.DauThang(thang);
         ViewBag.ChiNhanh = await cn.LayTatCa();
         ViewBag.MaCn = maCn; ViewBag.Thang = t;
         ViewBag.Rows = string.IsNullOrEmpty(maCn) ? new DataTable() : await tk.BanChay(maCn, t, t.AddMonths(1));
@@ -94,7 +103,7 @@ public class DashboardController(ISqlDb db, HoaHongRepository hh) : Controller
 {
     public async Task<IActionResult> Index(DateOnly? thang)
     {
-        var t = thang ?? Ky.ThangTruoc();
+        var t = Ky.DauThang(thang);
         ViewBag.Thang = t;
         ViewBag.NhanSu = await db.QueryAsync(
             @"SELECT c.ma_cn, c.ten_cn, so_nhan_vien = COUNT(v.ma_nv), so_hlv = SUM(CASE WHEN v.chuc_vu = 'hlv' THEN 1 ELSE 0 END)

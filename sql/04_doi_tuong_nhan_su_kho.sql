@@ -8,6 +8,23 @@ SET ANSI_NULLS ON;
 USE FitLifeHub;
 GO
 
+/* RB-Q07: áp FK ghép cho CSDL đã tạo theo phiên bản cũ. Kiểm dữ liệu trước khi bỏ hai FK riêng. */
+IF OBJECT_ID(N'dbo.QT_FK04_nk_ton', N'F') IS NULL
+BEGIN
+    BEGIN TRY
+        BEGIN TRAN;
+        ALTER TABLE dbo.nhat_ky_ton_kho WITH CHECK
+            ADD CONSTRAINT QT_FK04_nk_ton FOREIGN KEY (ma_sp, ma_cn) REFERENCES dbo.ton_kho(ma_sp, ma_cn);
+        ALTER TABLE dbo.nhat_ky_ton_kho DROP CONSTRAINT IF EXISTS QT_FK04_nk_sp, QT_FK04_nk_cn;
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF XACT_STATE() <> 0 ROLLBACK;
+        THROW;
+    END CATCH;
+END;
+GO
+
 /* RB-Q01: mỗi nhân viên tối đa một giai đoạn đang mở. Đây là ràng buộc, không phải chỉ mục tối ưu. */
 DROP INDEX IF EXISTS ux_lsct_nv_dang_mo ON dbo.lich_su_cong_tac;
 CREATE UNIQUE INDEX ux_lsct_nv_dang_mo ON dbo.lich_su_cong_tac(ma_nv) WHERE den_ngay IS NULL;
@@ -165,6 +182,11 @@ BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
     BEGIN TRY
     BEGIN TRAN;
+        IF @loai IN ('xuat_ban', 'hoan_huy') AND NOT EXISTS (
+            SELECT 1 FROM dbo.hoa_don WITH (HOLDLOCK)
+            WHERE ma_hd = @ma_hd AND ma_cn = @ma_cn AND ma_nv = @ma_nv)
+            THROW 50519, N'Chi nhánh và nhân viên ghi kho phải khớp với hóa đơn.', 1;
+
         /* Trừ có điều kiện trong một lệnh: hai quầy cùng bán món cuối thì lệnh sau thấy tồn 0 và không khớp dòng. */
         UPDATE dbo.ton_kho WITH (UPDLOCK, ROWLOCK)
         SET so_luong = so_luong + @thay_doi
@@ -189,6 +211,8 @@ CREATE OR ALTER PROCEDURE dbo.sp_xuat_ban_ton @ma_hd VARCHAR(20), @ma_sp VARCHAR
 AS
 BEGIN
     SET NOCOUNT ON;
+    IF @so_luong IS NULL OR @so_luong <= 0
+        THROW 50512, N'Số lượng xuất bán phải lớn hơn 0.', 1;
     DECLARE @cn VARCHAR(20), @nv VARCHAR(20), @tru INT = -@so_luong;
     SELECT @cn = ma_cn, @nv = ma_nv FROM dbo.hoa_don WHERE ma_hd = @ma_hd;
     IF @cn IS NULL THROW 50511, N'Không tìm thấy hóa đơn.', 1;
@@ -199,11 +223,16 @@ CREATE OR ALTER PROCEDURE dbo.sp_kiem_ke @ma_sp VARCHAR(20), @ma_cn VARCHAR(20),
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
+    IF @so_dem IS NULL OR @so_dem < 0
+        THROW 50513, N'Số lượng kiểm kê phải là số không âm.', 1;
     BEGIN TRY
     BEGIN TRAN;
         DECLARE @ton INT, @lech INT, @gia DECIMAL(12,0);
         SELECT @ton = so_luong FROM dbo.ton_kho WITH (UPDLOCK, ROWLOCK) WHERE ma_sp = @ma_sp AND ma_cn = @ma_cn;
+        IF @ton IS NULL THROW 50510, N'Chưa có dòng tồn cho sản phẩm tại chi nhánh này.', 1;
         SET @lech = @so_dem - @ton;
+        IF @lech <> 0 AND NULLIF(TRIM(@ly_do), N'') IS NULL
+            THROW 50514, N'Phải ghi lý do khi kiểm kê có chênh lệch.', 1;
         SELECT @gia = gia_ban FROM dbo.san_pham WHERE ma_sp = @ma_sp;
         IF @lech <> 0 EXEC dbo.sp_ghi_bien_dong_ton @ma_sp, @ma_cn, @lech, 'kiem_ke', @gia, @ma_nv, NULL, NULL, @ly_do;
     COMMIT;
@@ -218,10 +247,33 @@ CREATE OR ALTER PROCEDURE dbo.sp_dieu_chuyen_hang @ma_sp VARCHAR(20), @cn_nguon 
 AS
 BEGIN
     SET NOCOUNT ON; SET XACT_ABORT ON;
+    IF @cn_nguon IS NULL OR @cn_dich IS NULL OR @cn_nguon = @cn_dich
+        THROW 50515, N'Chi nhánh nguồn và đích phải khác nhau.', 1;
+    IF @so_luong IS NULL OR @so_luong <= 0 OR NULLIF(TRIM(@ma_phieu), '') IS NULL
+        THROW 50516, N'Điều chuyển cần mã phiếu và số lượng lớn hơn 0.', 1;
+
     DECLARE @gia DECIMAL(12,0), @tru INT = -@so_luong;
+    DECLARE @cn_truoc VARCHAR(20) = IIF(@cn_nguon < @cn_dich, @cn_nguon, @cn_dich);
+    DECLARE @cn_sau VARCHAR(20) = IIF(@cn_nguon < @cn_dich, @cn_dich, @cn_nguon);
+    DECLARE @ton_truoc INT, @ton_sau INT, @khoa INT;
+    DECLARE @tai_nguyen NVARCHAR(255) = CONCAT(N'PhieuDieuChuyen:', UPPER(TRIM(@ma_phieu)));
     SELECT @gia = gia_ban FROM dbo.san_pham WHERE ma_sp = @ma_sp;
     BEGIN TRY
     BEGIN TRAN;
+        /* Một mã phiếu định danh một cặp xuất/nhập. Hai phiên dùng cùng mã phải kiểm tra lần lượt. */
+        EXEC @khoa = sys.sp_getapplock @Resource = @tai_nguyen, @LockMode = 'Exclusive',
+            @LockOwner = 'Transaction', @LockTimeout = 5000;
+        IF @khoa < 0 THROW 50518, N'Không khóa được phiếu điều chuyển.', 1;
+        IF EXISTS (SELECT 1 FROM dbo.nhat_ky_ton_kho WHERE loai_gd = 'dieu_chuyen' AND ma_phieu = TRIM(@ma_phieu))
+            THROW 50517, N'Mã phiếu điều chuyển đã được ghi nhận.', 1;
+
+        /* Khóa hai cặp tồn theo cùng thứ tự dù hai yêu cầu chuyển ngược hướng. */
+        SELECT @ton_truoc = so_luong FROM dbo.ton_kho WITH (UPDLOCK, ROWLOCK) WHERE ma_sp = @ma_sp AND ma_cn = @cn_truoc;
+        SELECT @ton_sau = so_luong FROM dbo.ton_kho WITH (UPDLOCK, ROWLOCK) WHERE ma_sp = @ma_sp AND ma_cn = @cn_sau;
+        IF @ton_truoc IS NULL OR @ton_sau IS NULL
+            THROW 50510, N'Chưa có dòng tồn ở chi nhánh nguồn hoặc đích.', 1;
+
+        SET @ma_phieu = TRIM(@ma_phieu);
         EXEC dbo.sp_ghi_bien_dong_ton @ma_sp, @cn_nguon, @tru, 'dieu_chuyen', @gia, @ma_nv, NULL, @ma_phieu;
         EXEC dbo.sp_ghi_bien_dong_ton @ma_sp, @cn_dich, @so_luong, 'dieu_chuyen', @gia, @ma_nv, NULL, @ma_phieu;
     COMMIT;

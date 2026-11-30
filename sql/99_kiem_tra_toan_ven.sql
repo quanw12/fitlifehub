@@ -23,10 +23,15 @@ UNION ALL SELECT N'RB-Q07 ton_kho lệch tổng nhật ký', COUNT(*)
 UNION ALL SELECT N'RB-Q06 tồn lũy kế bị âm', COUNT(*)
     FROM (SELECT lk = SUM(so_luong_thay_doi) OVER (PARTITION BY ma_sp, ma_cn ORDER BY thoi_gian_gd, ma_giao_dich ROWS UNBOUNDED PRECEDING) FROM dbo.nhat_ky_ton_kho) x WHERE lk < 0
 UNION ALL SELECT N'RB-Q08 phiếu điều chuyển không đối xứng', COUNT(*)
-    FROM (SELECT ma_phieu FROM dbo.nhat_ky_ton_kho WHERE loai_gd = 'dieu_chuyen' GROUP BY ma_phieu HAVING SUM(so_luong_thay_doi) <> 0 OR COUNT(*) <> 2) x
+    FROM (
+        SELECT ma_phieu FROM dbo.nhat_ky_ton_kho WHERE loai_gd = 'dieu_chuyen'
+        GROUP BY ma_phieu
+        HAVING ma_phieu IS NULL OR COUNT(*) <> 2 OR SUM(CONVERT(BIGINT, so_luong_thay_doi)) <> 0
+            OR COUNT(DISTINCT ma_sp) <> 1 OR COUNT(DISTINCT ma_cn) <> 2
+    ) x
 UNION ALL SELECT N'RB-Q17 dòng xuất lệch hóa đơn', COUNT(*)
     FROM dbo.nhat_ky_ton_kho n JOIN dbo.hoa_don h ON h.ma_hd = n.ma_hd
-    WHERE n.loai_gd IN ('xuat_ban','hoan_huy') AND (n.ma_cn <> h.ma_cn OR n.ma_nv <> h.ma_nv)
+    WHERE n.loai_gd IN ('xuat_ban','hoan_huy') AND (n.ma_cn <> h.ma_cn OR n.ma_nv IS NULL OR n.ma_nv <> h.ma_nv)
 UNION ALL SELECT N'HD-RB09 NV lập hóa đơn sai chi nhánh', COUNT(*)
     FROM dbo.hoa_don h WHERE NOT EXISTS (SELECT 1 FROM dbo.lich_su_cong_tac l
       WHERE l.ma_nv = h.ma_nv AND l.ma_cn = h.ma_cn AND l.tu_ngay <= h.ngay_lap AND (l.den_ngay IS NULL OR h.ngay_lap < l.den_ngay))
