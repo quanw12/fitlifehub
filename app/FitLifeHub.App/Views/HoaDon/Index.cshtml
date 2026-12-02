@@ -1,0 +1,69 @@
+@using System.Data
+<h2>Hóa đơn và thanh toán</h2>
+@if (TempData["Ok"] is string ok) { <p class="ok">@ok</p> }
+@if (TempData["Err"] is string err) { <p class="err">@err</p> }
+<p><a asp-action="BaoCao">Doanh thu và hạng thành viên</a></p>
+<form method="get" class="inline">
+    <div><label for="maHd">Mã hóa đơn</label><input id="maHd" name="maHd" value="@ViewBag.MaHd" maxlength="20" /></div>
+    <div><label for="maHv">Mã hội viên</label><input id="maHv" name="maHv" value="@ViewBag.MaHv" maxlength="20" /></div>
+    <button>Tìm hóa đơn</button>
+</form>
+<partial name="_Bang" model="@((DataTable)ViewBag.HoaDon)" />
+
+@if (ViewBag.MaHd is string maHd)
+{
+    <h3>Chi tiết hóa đơn @maHd</h3>
+    <partial name="_Bang" model="@((DataTable)ViewBag.Dong)" />
+    <h3>Giao dịch thanh toán</h3>
+    <partial name="_Bang" model="@((DataTable)ViewBag.ThanhToan)" />
+    <form asp-action="ThanhToan" method="post" class="inline">
+        <input type="hidden" name="maHd" value="@maHd" />
+        <div><label for="soTien">Số tiền</label><input id="soTien" name="soTien" type="number" min="0" step="1" required /></div>
+        <div><label for="hinhThuc">Hình thức</label><select id="hinhThuc" name="hinhThuc">
+            <option value="tien_mat">Tiền mặt</option><option value="the">Thẻ</option><option value="vnpay">VNPay</option>
+        </select></div>
+        <div><label for="maNgoai">Mã tham chiếu (nếu có)</label><input id="maNgoai" name="maNgoai" maxlength="50" /></div>
+        <button name="thanhCong" value="true">Ghi thanh toán</button>
+        <button name="thanhCong" value="false">Ghi thất bại</button>
+    </form>
+    <form asp-action="Huy" method="post" class="inline" onsubmit="return confirm('Hủy toàn bộ hóa đơn này?');">
+        <input type="hidden" name="maHd" value="@maHd" />
+        <div><label for="lyDo">Lý do hủy</label><input id="lyDo" name="lyDo" maxlength="255" required /></div>
+        <button>Hủy hóa đơn</button>
+    </form>
+}
+
+<h3>Lập hóa đơn</h3>
+<form asp-action="Tao" method="post" class="inline">
+    <div><label for="muaHv">Mã hội viên</label><input id="muaHv" name="maHv" value="@ViewBag.MaHv" maxlength="20" required /></div>
+    <partial name="_ChonChiNhanh" />
+    <div><label for="maNv">Mã nhân viên</label><input id="maNv" name="maNv" maxlength="20" required /></div>
+    <div><label for="giamGia">Giảm giá (đồng)</label><input id="giamGia" name="giamGia" type="number" min="0" step="1" value="0" required /></div>
+    <fieldset style="flex-basis: 100%">
+        <legend>Dòng mua</legend>
+        <div id="dongMua">
+            <div>
+                <select name="dong[0].Loai" aria-label="Loại dòng">
+                    <option value="goi">Gói</option><option value="san_pham">Sản phẩm</option>
+                </select>
+                <input name="dong[0].Ma" aria-label="Mã gói hoặc sản phẩm" placeholder="Mã gói hoặc SP" maxlength="20" required />
+                <input name="dong[0].SoLuong" aria-label="Số lượng" type="number" min="1" step="1" value="1" required />
+            </div>
+        </div>
+        <button type="button" id="themDong">Thêm dòng</button>
+    </fieldset>
+    <button>Lập hóa đơn</button>
+</form>
+<script>
+    const dongMua = document.querySelector("#dongMua");
+    document.querySelector("#themDong").addEventListener("click", () => {
+        const soDong = dongMua.children.length;
+        const moi = dongMua.firstElementChild.cloneNode(true);
+        for (const input of moi.querySelectorAll("[name]")) {
+            input.name = input.name.replace("[0]", "[" + soDong + "]");
+        }
+        moi.querySelector("input").value = "";
+        moi.querySelector("input[type=number]").value = 1;
+        dongMua.append(moi);
+    });
+</script>

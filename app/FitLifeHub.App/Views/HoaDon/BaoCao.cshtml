@@ -1,0 +1,15 @@
+@using System.Data
+<h2>Doanh thu và hạng thành viên</h2>
+<form method="get" class="inline">
+    <partial name="_ChonChiNhanh" />
+    <div><label for="thang">Ngày trong tháng</label><input type="date" id="thang" name="thang" value="@($"{ViewBag.Thang:yyyy-MM-dd}")" /></div>
+    <div><label for="maHv">Mã hội viên</label><input id="maHv" name="maHv" maxlength="20" value="@ViewBag.MaHv" /></div>
+    <button>Xem</button>
+</form>
+<h3>Doanh thu đã thanh toán trong tháng</h3>
+<partial name="_Bang" model="@((DataTable)ViewBag.DoanhThu)" />
+@if (ViewBag.MaHv is string)
+{
+    <h3>Hạng thành viên</h3>
+    <partial name="_Bang" model="@((DataTable)ViewBag.Hang)" />
+}
