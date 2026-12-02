@@ -1,0 +1,53 @@
+@using System.Data
+<h2>Hội viên và check-in</h2>
+@if (TempData["Ok"] is string ok) { <p class="ok">@ok</p> }
+@if (TempData["Err"] is string err) { <p class="err">@err</p> }
+<p><a asp-action="LapDay">Báo cáo lấp đầy theo giờ</a></p>
+
+<form asp-action="Index" method="get" class="inline">
+    <div><label for="tim">Mã hội viên, điện thoại hoặc CCCD</label>
+    <input id="tim" name="tim" value="@ViewBag.Tim" maxlength="20" required /></div>
+    <button>Tra cứu</button>
+</form>
+@if (ViewBag.Tim is string)
+{
+    <section>
+        <h3>Hồ sơ tra cứu</h3>
+        <partial name="_Bang" model="@((DataTable)ViewBag.HoiVien)" />
+        <h3>Gói đã đăng ký</h3>
+        <partial name="_Bang" model="@((DataTable)ViewBag.Goi)" />
+        <form asp-action="BaoLuu" method="post" class="inline">
+            <input type="hidden" name="tim" value="@ViewBag.Tim" />
+            <div><label for="maDk">Mã đăng ký</label><input id="maDk" name="maDk" maxlength="20" required /></div>
+            <button name="moLai" value="false">Bảo lưu</button>
+            <button name="moLai" value="true">Mở lại gói</button>
+        </form>
+    </section>
+}
+
+<h3>Quét tại cửa</h3>
+<form asp-action="Quet" method="post" class="inline">
+    <div><label for="maHv">Mã hội viên</label>
+    <input id="maHv" name="maHv" value="@ViewBag.Tim" maxlength="20" required /></div>
+    <div><label for="maCua">Cửa kiểm soát</label>
+    <select id="maCua" name="maCua" required>
+        @foreach (DataRow row in ((DataTable)ViewBag.Cua).Rows)
+        {
+            <option value="@row["ma_cua"]">@row["ten_cua"]</option>
+        }
+    </select></div>
+    <button name="ra" value="false">Ghi lượt vào</button>
+    <button name="ra" value="true">Ghi lượt ra</button>
+</form>
+
+<h3>Đăng ký hội viên</h3>
+<form asp-action="Tao" method="post" class="inline">
+    <div><label for="hoTen">Họ tên</label><input id="hoTen" name="hoTen" maxlength="100" required /></div>
+    <div><label for="sdt">Điện thoại</label><input id="sdt" name="sdt" type="tel" maxlength="15" required /></div>
+    <div><label for="cccd">CCCD</label><input id="cccd" name="cccd" inputmode="numeric" maxlength="12" required /></div>
+    <div><label for="ngaySinh">Ngày sinh</label><input id="ngaySinh" name="ngaySinh" type="date" required /></div>
+    <div><label for="gioiTinh">Giới tính</label><select id="gioiTinh" name="gioiTinh">
+        <option value="nam">Nam</option><option value="nu">Nữ</option><option value="khac">Khác</option>
+    </select></div>
+    <button>Tạo hội viên</button>
+</form>
