@@ -29,7 +29,10 @@ Script `sql/00_tao_csdl_tong.sql` tạo 25 bảng đúng theo thứ tự dưới
 | 5 | `sql/04_doi_tuong_nhan_su_kho.sql` | Trigger, hàm, thủ tục |
 | 6 | `sql/10_m1_hoi_vien.sql` | Ánh xạ gói theo chi nhánh, tạo cửa và thủ tục hội viên |
 | 7 | `sql/11_vd1_phan_vung.sql` | Phân vùng log check-in theo tháng |
-| 8 | `sql/99_kiem_tra_toan_ven.sql` | Mọi dòng `so_loi` phải bằng 0 |
+| 8 | `sql/20_m3_hoa_don.sql` | Lập hóa đơn, thanh toán, hoàn hủy, doanh thu và loyalty |
+| 9 | `sql/21_vd3_phan_vung_hoa_don.sql` | Phân vùng bảng hóa đơn theo ngày lập |
+| 10 | `sql/22_du_lieu_m3.sql` | Bù thanh toán, lịch sử điểm, hạng và doanh thu cho dữ liệu mô phỏng |
+| 11 | `sql/99_kiem_tra_toan_ven.sql` | Mọi dòng `so_loi` phải bằng 0 |
 
 Trigger `trg_lsct_chong_chong_lan` được tạo ở bước 5, sau khi nạp dữ liệu, để nạp hàng loạt không bị chậm. Bước 6 kiểm tra lại các quy tắc mà trigger sẽ bảo vệ.
 
@@ -44,6 +47,8 @@ sqlcmd -S localhost\SQLEXPRESS -E -C -f 65001 -b -i sql/00_tao_csdl_tong.sql
 Tham số `-f 65001` bắt buộc để giữ đúng tiếng Việt.
 
 Sau bước 7, chạy `sql/12_kiem_thu_m1.sql` để kiểm check-in đúng/sai chi nhánh, lượt vào đang mở, báo cáo lấp đầy và bảo lưu. Các ca quay lui dữ liệu sau khi chạy xong.
+
+Sau bước 10, chạy `sql/23_kiem_thu_m3.sql`. Để làm mới chi tiêu 12 tháng, chạy `EXEC dbo.sp_lam_moi_loyalty;` mỗi ngày ngoài giờ cao điểm. Khi tra cứu từng hội viên, ứng dụng làm mới bản ghi nếu ngày cập nhật đã cũ. Màn hình thanh toán ghi kết quả thao tác tại quầy, gồm cả mã giao dịch ngoài để kiểm thử chống ghi lặp.
 
 ## Quy ước khi viết script sinh dữ liệu
 
