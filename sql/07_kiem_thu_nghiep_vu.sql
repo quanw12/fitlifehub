@@ -12,11 +12,15 @@ DELETE dbo.ton_kho WHERE ma_sp = 'SPTEST';
 DELETE dbo.san_pham WHERE ma_sp = 'SPTEST';
 DELETE dbo.buoi_day_pt WHERE ma_nv = 'NVTEST';
 DELETE dbo.lich_hen_pt WHERE ma_nv = 'NVTEST';
+DELETE dbo.khung_pt WHERE ma_nv = 'NVTEST';
+DELETE dbo.dang_ky_goi WHERE ma_dk IN ('DK-M4-1','DK-M4-2');
+DELETE dbo.chi_tiet_hoa_don WHERE ma_hd IN ('HD-M4-1','HD-M4-2');
+DELETE dbo.hoa_don WHERE ma_hd IN ('HD-M4-1','HD-M4-2');
 DELETE dbo.hlv WHERE ma_nv = 'NVTEST';
 DELETE dbo.lich_su_cong_tac WHERE ma_nv = 'NVTEST';
 DELETE dbo.nhan_vien WHERE ma_nv = 'NVTEST';
 DECLARE @kq TABLE(stt INT IDENTITY, ca NVARCHAR(120), ket_qua VARCHAR(10), chi_tiet NVARCHAR(300));
-DECLARE @loi INT, @dk VARCHAR(20) = (SELECT TOP 1 ma_dk FROM dbo.dang_ky_goi ORDER BY ma_dk);
+DECLARE @loi INT;
 
 /* Nhân viên test: nhận việc tại CN01 ngày 01/01/2026, điều chuyển sang CN05 ngày 15/06/2026. */
 EXEC dbo.sp_tao_nhan_vien 'NVTEST', 'LSTEST1', N'PT kiểm thử', 'hlv', 12000000, '2026-01-01', 'CN01';
@@ -29,9 +33,22 @@ INSERT @kq SELECT N'RB-Q05 ngày 14/06 thuộc CN01', CASE WHEN ma_cn = 'CN01' T
 INSERT @kq SELECT N'RB-Q05 ngày 15/06 thuộc giai đoạn mới CN05', CASE WHEN ma_cn = 'CN05' THEN 'DAT' ELSE 'KHONG DAT' END, ma_cn FROM dbo.tvf_nv_chi_nhanh_tai_thoi_diem('NVTEST','2026-06-15');
 
 /* K7: buổi ngày 10/06 tính cho CN01, buổi ngày 20/06 tính cho CN05. */
-INSERT dbo.lich_hen_pt(ma_lich, ma_dk, ma_cn, ma_nv, ngay_hen, gio_bat_dau, trang_thai) VALUES
-('LHTEST1',@dk,'CN01','NVTEST','2026-06-10','10:00','da_hoan_thanh'),
-('LHTEST2',@dk,'CN05','NVTEST','2026-06-20','10:00','vang_mat');
+INSERT dbo.hoa_don(ma_hd,ngay_lap,ma_hv,ma_cn,ma_nv,tong_tien,giam_gia,tong_thanh_toan,trang_thai) VALUES
+('HD-M4-1','2026-06-01','HV000001','CN01','NVTEST',0,0,0,'da_thanh_toan'),
+('HD-M4-2','2026-06-15','HV000001','CN05','NVTEST',0,0,0,'da_thanh_toan');
+INSERT dbo.chi_tiet_hoa_don(ma_cthd,ma_hd,stt,loai_dong,ma_goi,so_luong,don_gia,thanh_tien) VALUES
+('CT-M4-1','HD-M4-1',1,'goi','GOI06',1,0,0),('CT-M4-2','HD-M4-2',1,'goi','GOI06',1,0,0);
+INSERT dbo.dang_ky_goi(ma_dk,ma_hv,ma_goi,ma_cthd,ma_cn,ngay_bat_dau,ngay_het_han,trang_thai,so_buoi_pt_con_lai) VALUES
+('DK-M4-1','HV000001','GOI06','CT-M4-1','CN01','2026-06-01','2026-08-31','con_hieu_luc',11),
+('DK-M4-2','HV000001','GOI06','CT-M4-2','CN05','2026-06-15','2026-12-31','con_hieu_luc',11);
+INSERT dbo.khung_pt(ma_nv,ma_cn,ngay,gio_bat_dau) VALUES
+('NVTEST','CN01','2026-06-10','10:00'),('NVTEST','CN05','2026-06-20','10:00'),('NVTEST','CN05','2026-12-10','09:00');
+INSERT dbo.lich_hen_pt(ma_lich,ma_dk,ma_cn,ma_nv,ngay_hen,gio_bat_dau,trang_thai,ma_khung)
+SELECT 'LHTEST1','DK-M4-1',ma_cn,ma_nv,ngay,gio_bat_dau,'da_hoan_thanh',ma_khung
+FROM dbo.khung_pt WHERE ma_nv='NVTEST' AND ngay='2026-06-10'
+UNION ALL
+SELECT 'LHTEST2','DK-M4-2',ma_cn,ma_nv,ngay,gio_bat_dau,'vang_mat',ma_khung
+FROM dbo.khung_pt WHERE ma_nv='NVTEST' AND ngay='2026-06-20';
 INSERT dbo.buoi_day_pt(ma_buoi_day, ma_lich, ma_nv, ma_cn, thoi_gian_bd_thuc_te, thoi_gian_kt_thuc_te, ket_qua) VALUES
 ('BDTEST1','LHTEST1','NVTEST','CN01','2026-06-10 10:00','2026-06-10 11:00','hoan_thanh'),
 ('BDTEST2','LHTEST2','NVTEST','CN05','2026-06-20 10:00','2026-06-20 11:00','vang_mat');
@@ -50,7 +67,9 @@ END TRY BEGIN CATCH
 END CATCH;
 
 /* RB-Q19: còn lịch da_dat từ ngày hiệu lực ở chi nhánh cũ thì từ chối và không đổi dữ liệu. */
-INSERT dbo.lich_hen_pt(ma_lich, ma_dk, ma_cn, ma_nv, ngay_hen, gio_bat_dau, trang_thai) VALUES ('LHTEST3',@dk,'CN05','NVTEST','2026-12-10','09:00','da_dat');
+INSERT dbo.lich_hen_pt(ma_lich,ma_dk,ma_cn,ma_nv,ngay_hen,gio_bat_dau,trang_thai,ma_khung)
+SELECT 'LHTEST3','DK-M4-2',ma_cn,ma_nv,ngay,gio_bat_dau,'da_dat',ma_khung
+FROM dbo.khung_pt WHERE ma_nv='NVTEST' AND ngay='2026-12-10';
 BEGIN TRY
     EXEC dbo.sp_dieu_chuyen_nv 'NVTEST', 'CN02', '2026-12-01', 'LSTEST4';
     INSERT @kq VALUES (N'RB-Q19 từ chối điều chuyển khi còn lịch', 'KHONG DAT', N'Không báo lỗi');
@@ -152,6 +171,10 @@ DELETE dbo.ton_kho WHERE ma_sp = 'SPTEST';
 DELETE dbo.san_pham WHERE ma_sp = 'SPTEST';
 DELETE dbo.buoi_day_pt WHERE ma_nv = 'NVTEST';
 DELETE dbo.lich_hen_pt WHERE ma_nv = 'NVTEST';
+DELETE dbo.khung_pt WHERE ma_nv = 'NVTEST';
+DELETE dbo.dang_ky_goi WHERE ma_dk IN ('DK-M4-1','DK-M4-2');
+DELETE dbo.chi_tiet_hoa_don WHERE ma_hd IN ('HD-M4-1','HD-M4-2');
+DELETE dbo.hoa_don WHERE ma_hd IN ('HD-M4-1','HD-M4-2');
 DELETE dbo.hlv WHERE ma_nv = 'NVTEST';
 DELETE dbo.lich_su_cong_tac WHERE ma_nv = 'NVTEST';
 DELETE dbo.nhan_vien WHERE ma_nv = 'NVTEST';

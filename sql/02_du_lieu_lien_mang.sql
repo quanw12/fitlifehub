@@ -1,13 +1,7 @@
 ﻿/* =====================================================================
-   02_TAM_du_lieu_mang_khac.sql: DỮ LIỆU TẠM, KHÔNG PHẢI SẢN PHẨM CỦA MẢNG QUÂN.
-
-   Vì sao có: VĐ5 cần buoi_day_pt (Phong); nhat_ky_ton_kho cần hoa_don (Thanh).
-   Script này sinh tối thiểu các bảng đó để Quân đo được trước.
-   Khi Thuận, Phong, Thanh có script thật: bỏ file này, chạy script của họ,
-   rồi chạy lại 03_sinh_nhat_ky_ton_kho.sql.
-
-   Sinh: goi_dich_vu, hoi_vien, hlv, hoa_don, chi_tiet_hoa_don, dang_ky_goi,
-         lich_hen_pt, buoi_day_pt. Không sinh check_in, thanh_toan, loyalty.
+   Dữ liệu nền liên mảng cho M1, M2, M3 và M4.
+   Chạy sau 01. Lịch PT dùng đăng ký mua ở cùng chi nhánh.
+   Các script 10, 13, 22 và 32 bổ sung cổng, lượt quét, thanh toán, điểm và đánh giá.
    ===================================================================== */
 SET QUOTED_IDENTIFIER ON;
 USE FitLifeHub;
@@ -99,25 +93,36 @@ CROSS APPLY seed.rng('lh', CAST(RIGHT(l.ma_nv, 4) AS BIGINT) * 10000000 + DATEDI
 WHERE r.r1 % 100 < 32;
 
 SELECT h.*, ma_lich = 'LH' + RIGHT('0000000' + CAST(ROW_NUMBER() OVER (ORDER BY h.ngay, h.gio, h.ma_nv) AS VARCHAR), 7),
-       tt = ROW_NUMBER() OVER (PARTITION BY h.bucket ORDER BY h.r3, h.ma_nv, h.ngay, h.gio)
+       tt = ROW_NUMBER() OVER (PARTITION BY h.bucket,h.ma_cn ORDER BY h.r3, h.ma_nv, h.ngay, h.gio)
 INTO #lh2 FROM #lh h;
 
-SELECT ma_dk = 'DK' + RIGHT('000000' + CAST((tt % 700) * 12 + bucket + 1 AS VARCHAR), 6), da_dung = SUM(CASE WHEN rr < 92 THEN 1 ELSE 0 END)
-INTO #dung FROM #lh2 GROUP BY (tt % 700) * 12 + bucket + 1;
+SELECT p.thang,p.ma_cn,p.ma_dk,rn=ROW_NUMBER() OVER (PARTITION BY p.thang,p.ma_cn ORDER BY p.n)
+INTO #goi_cn FROM #pt p JOIN dbo.chi_tiet_hoa_don c ON c.ma_cthd=p.ma_cthd;
+CREATE UNIQUE CLUSTERED INDEX ix_goi_cn ON #goi_cn(thang,ma_cn,rn);
+SELECT thang,ma_cn,sl=COUNT(*) INTO #goi_dem FROM #goi_cn GROUP BY thang,ma_cn;
+SELECT l.*,g.ma_dk INTO #lh_goi
+FROM #lh2 l JOIN #goi_dem d ON d.thang=l.bucket AND d.ma_cn=l.ma_cn
+JOIN #goi_cn g ON g.thang=d.thang AND g.ma_cn=d.ma_cn AND g.rn=(l.tt-1)%d.sl+1
+WHERE l.tt<=12*d.sl;
+
+SELECT ma_dk,da_dung=SUM(CASE WHEN rr<92 THEN 1 ELSE 0 END)
+INTO #dung FROM #lh_goi GROUP BY ma_dk;
 
 INSERT dbo.dang_ky_goi(ma_dk, ma_hv, ma_goi, ma_cthd, ngay_bat_dau, ngay_het_han, so_buoi_pt_con_lai, trang_thai)
 SELECT p.ma_dk, p.ma_hv, p.ma_goi, p.ma_cthd, p.ngay, DATEADD(MONTH, g.thoi_han_thang, p.ngay),
        g.so_buoi_pt - ISNULL(d.da_dung, 0),
        CASE WHEN DATEADD(MONTH, g.thoi_han_thang, p.ngay) < '2026-11-01' THEN 'het_han' ELSE 'con_hieu_luc' END
-FROM #pt p JOIN dbo.goi_dich_vu g ON g.ma_goi = p.ma_goi LEFT JOIN #dung d ON d.ma_dk = p.ma_dk;
+FROM #pt p JOIN dbo.goi_dich_vu g ON g.ma_goi = p.ma_goi
+JOIN dbo.chi_tiet_hoa_don c ON c.ma_cthd=p.ma_cthd
+LEFT JOIN #dung d ON d.ma_dk = p.ma_dk;
 
 INSERT dbo.lich_hen_pt(ma_lich, ma_dk, ma_cn, ma_nv, ngay_hen, gio_bat_dau, trang_thai, thoi_gian_tao, thoi_gian_huy)
-SELECT l.ma_lich, 'DK' + RIGHT('000000' + CAST((l.tt % 700) * 12 + l.bucket + 1 AS VARCHAR), 6),
+SELECT l.ma_lich, l.ma_dk,
        l.ma_cn, l.ma_nv, l.ngay, l.gio,
        CASE WHEN l.rr < 88 THEN 'da_hoan_thanh' WHEN l.rr < 92 THEN 'vang_mat' WHEN l.rr < 97 THEN 'hoi_vien_huy' ELSE 'hlv_huy' END,
        DATEADD(DAY, -2, CAST(l.ngay AS DATETIME2(0))),
        CASE WHEN l.rr >= 92 THEN DATEADD(DAY, -1, CAST(l.ngay AS DATETIME2(0))) END
-FROM #lh2 l;
+FROM #lh_goi l;
 
 /* Buổi dạy: 1,5% buổi diễn ra ở chi nhánh khác chi nhánh công tác (dạy thay), phục vụ đối soát RB-Q14. */
 INSERT dbo.buoi_day_pt(ma_buoi_day, ma_lich, ma_nv, ma_cn, thoi_gian_bd_thuc_te, thoi_gian_kt_thuc_te, ket_qua, quyen_loi_da_su_dung)
@@ -127,7 +132,7 @@ SELECT 'BD' + RIGHT('0000000' + CAST(ROW_NUMBER() OVER (ORDER BY l.ma_lich) AS V
        DATEADD(MINUTE, x.r3 % 10, DATEADD(SECOND, DATEDIFF(SECOND,'00:00',l.gio), CAST(l.ngay AS DATETIME2(0)))),
        DATEADD(MINUTE, 60 + x.r3 % 10, DATEADD(SECOND, DATEDIFF(SECOND,'00:00',l.gio), CAST(l.ngay AS DATETIME2(0)))),
        CASE l.rr WHEN 88 THEN 'vang_mat' WHEN 89 THEN 'vang_mat' WHEN 90 THEN 'vang_mat' WHEN 91 THEN 'vang_mat' ELSE 'hoan_thanh' END, 1
-FROM #lh2 l CROSS APPLY seed.rng('bd', CAST(SUBSTRING(l.ma_lich,3,7) AS BIGINT)) x
+FROM #lh_goi l CROSS APPLY seed.rng('bd', CAST(SUBSTRING(l.ma_lich,3,7) AS BIGINT)) x
 WHERE l.rr < 92;
 
 SELECT bang = 'hoi_vien', so_dong = COUNT(*) FROM dbo.hoi_vien

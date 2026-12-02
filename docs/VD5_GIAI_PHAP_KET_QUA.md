@@ -2,7 +2,7 @@
 
 Phụ trách: Nguyễn Kiều Anh Quân. Kịch bản K7. Quy tắc RB-Q01 đến RB-Q05, RB-Q12, RB-Q14, RB-Q19, PT-RB19, PT-RB20.
 
-> **Số liệu đo trên dữ liệu tạm.** `buoi_day_pt` hiện lấy từ `sql/tam_thoi/02_TAM_du_lieu_mang_khac.sql`. Khi có dữ liệu thật của Phong, chạy lại benchmark rồi thay các bảng dưới đây.
+> **Minh chứng trước tích hợp.** Các số dưới đây thuộc lần đo riêng của M4 trên bộ dữ liệu mô phỏng trước tích hợp. Kết quả chạy lại với dữ liệu liên mảng nằm trong [bảng đo tổng kết](nop/KetQua_VD1_VD5.csv).
 
 ## 1. Vấn đề
 
