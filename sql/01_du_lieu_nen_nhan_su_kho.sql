@@ -25,8 +25,8 @@ VALUES
 ('CN12',N'FitLife Nha Trang',   N'28 Trần Phú',          N'Nha Trang',    N'Khánh Hòa',      '02583800012','06:00','22:00',130,85000);
 
 INSERT dbo.dich_vu(ma_dv, ten_dv) VALUES ('DV01',N'Gym'),('DV02',N'Yoga'),('DV03',N'GroupX'),('DV04',N'PT 1-1'),('DV05',N'Spa'),('DV06',N'Sauna'),('DV07',N'Cửa hàng');
-INSERT dbo.chi_nhanh_dich_vu(ma_cn, ma_dv)
-SELECT c.ma_cn, d.ma_dv FROM dbo.chi_nhanh c CROSS JOIN dbo.dich_vu d
+INSERT dbo.chi_nhanh_dich_vu(ma_cn, ma_dv, ngay_bat_dau)
+SELECT c.ma_cn, d.ma_dv, CONVERT(DATE, '20251101') FROM dbo.chi_nhanh c CROSS JOIN dbo.dich_vu d
 WHERE d.ma_dv NOT IN ('DV05','DV06') OR RIGHT(c.ma_cn,1) IN ('1','3','5','8','0');
 
 /* ---------- nhan_vien: 300 người (50 HLV, 12 quản lý, 72 lễ tân, 166 bán hàng) ---------- */

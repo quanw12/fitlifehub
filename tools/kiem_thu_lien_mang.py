@@ -93,6 +93,19 @@ def test(connect):
             return code, query(db, "SELECT tong_thanh_toan FROM dbo.hoa_don WHERE ma_hd=?", code)[0]
 
         hv_a, hv_b = member(1), member(2)
+        state, = query(db, "SELECT dang_ban FROM dbo.goi_chi_nhanh WHERE ma_cn='CN01' AND ma_goi='GOI06'")
+        query(db, "UPDATE dbo.goi_chi_nhanh SET dang_ban=0 WHERE ma_cn='CN01' AND ma_goi='GOI06'")
+        try:
+            reject(51104, lambda: invoice(hv_a))
+        finally:
+            query(db, "UPDATE dbo.goi_chi_nhanh SET dang_ban=? WHERE ma_cn='CN01' AND ma_goi='GOI06'", state)
+        since, = query(db, "SELECT ngay_bat_dau FROM dbo.chi_nhanh_dich_vu WHERE ma_cn='CN01' AND ma_dv='DV04'")
+        query(db, "UPDATE dbo.chi_nhanh_dich_vu SET ngay_bat_dau=? WHERE ma_cn='CN01' AND ma_dv='DV04'", next_day)
+        try:
+            reject(51104, lambda: invoice(hv_a))
+        finally:
+            query(db, "UPDATE dbo.chi_nhanh_dich_vu SET ngay_bat_dau=? WHERE ma_cn='CN01' AND ma_dv='DV04'", since)
+        print("ĐẠT M1/M3 · Gói ngừng bán và dịch vụ chưa bắt đầu bị từ chối")
         stock, = query(db, "SELECT so_luong FROM dbo.ton_kho WHERE ma_cn='CN01' AND ma_sp='SP001'")
         if stock < 1:
             query(db, "EXEC dbo.sp_nhap_hang 'SP001','CN01',1,0,?,?", seller, key("NK"))
