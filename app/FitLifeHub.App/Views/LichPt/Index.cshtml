@@ -1,0 +1,66 @@
+@using System.Data
+<h2>Khung giờ và lịch PT</h2>
+@if (TempData["Ok"] is string ok) { <p class="ok">@ok</p> }
+@if (TempData["Err"] is string err) { <p class="err">@err</p> }
+<form class="inline" method="get">
+    <partial name="_ChonChiNhanh" />
+    <div><label>Ngày hẹn</label><input name="ngay" type="date" value="@($"{ViewBag.Ngay:yyyy-MM-dd}")" /></div>
+    <div><label>Mã hội viên</label><input name="maHv" value="@ViewBag.MaHv" maxlength="20" /></div>
+    <button>Tra cứu</button>
+</form>
+<h3>Khung còn trống</h3>
+<partial name="_Bang" model="@((DataTable)ViewBag.Khung)" />
+@if (ViewBag.MaHv is string)
+{
+    <h3>Gói PT của hội viên</h3>
+    <partial name="_Bang" model="@((DataTable)ViewBag.Goi)" />
+    <h3>Lịch đã đặt</h3>
+    <partial name="_Bang" model="@((DataTable)ViewBag.Lich)" />
+}
+
+<h3>Đặt lịch</h3>
+<form asp-action="Dat" class="inline" method="post">
+    <div><label>Mã hội viên</label><input name="maHv" value="@ViewBag.MaHv" maxlength="20" required /></div>
+    <div><label>Mã đăng ký gói</label><input name="maDk" maxlength="20" required /></div>
+    <div><label>Mã khung</label><input name="maKhung" type="number" min="1" required /></div>
+    <div><label>Mã lễ tân (nếu đặt hộ)</label><input name="leTan" maxlength="20" /></div>
+    <button>Đặt lịch</button>
+</form>
+
+<h3>Mở hoặc khóa khung của HLV</h3>
+<form asp-action="Khung" class="inline" method="post">
+    <div><label>Mã HLV</label><input name="maNv" maxlength="20" required /></div>
+    <partial name="_ChonChiNhanh" />
+    <div><label>Ngày</label><input name="ngay" type="date" value="@($"{ViewBag.Ngay:yyyy-MM-dd}")" required /></div>
+    <div><label>Giờ bắt đầu</label><input name="gio" type="time" step="3600" required /></div>
+    <button name="mo" value="true">Mở khung</button>
+    <button name="mo" value="false">Khóa khung</button>
+</form>
+
+<h3>Hủy lịch hẹn</h3>
+<form asp-action="Huy" class="inline" method="post">
+    <input type="hidden" name="maHv" value="@ViewBag.MaHv" />
+    <div><label>Mã lịch</label><input name="maLich" maxlength="20" required /></div>
+    <div><label>Mã hội viên hoặc HLV hủy</label><input name="nguoiHuy" maxlength="20" required /></div>
+    <button>Hủy lịch</button>
+</form>
+
+<h3>Ghi kết quả</h3>
+<form asp-action="KetQua" class="inline" method="post">
+    <input type="hidden" name="maHv" value="@ViewBag.MaHv" />
+    <div><label>Mã lịch</label><input name="maLich" maxlength="20" required /></div>
+    <div><label>Mã HLV</label><input name="maNv" maxlength="20" required /></div>
+    <div><label>Bắt đầu thực tế</label><input name="batDau" type="datetime-local" required /></div>
+    <div><label>Kết thúc thực tế</label><input name="ketThuc" type="datetime-local" required /></div>
+    <div><label>Kết quả</label><select name="ketQua"><option value="hoan_thanh">Hoàn thành</option><option value="vang_mat">Vắng mặt</option></select></div>
+    <button>Lưu kết quả</button>
+</form>
+
+<h3>Đánh giá lần hẹn</h3>
+<form asp-action="DanhGia" class="inline" method="post">
+    <div><label>Mã lịch</label><input name="maLich" maxlength="20" required /></div>
+    <div><label>Mã hội viên</label><input name="maHv" value="@ViewBag.MaHv" maxlength="20" required /></div>
+    <div><label>Điểm</label><input name="diem" type="number" min="1" max="5" value="5" required /></div>
+    <div><label>Nhận xét</label><input name="nhanXet" maxlength="500" /></div>
+    <button>Ghi đánh giá</button>
+</form>

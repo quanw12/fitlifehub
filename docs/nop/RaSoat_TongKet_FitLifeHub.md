@@ -1,5 +1,7 @@
 # Rà soát đồ án FitLifeHub
 
+Đây là bản rà soát ngày 30/11/2026. Trạng thái cài đặt và kết quả kiểm thử mới nằm trong [hồ sơ tổng kết](README.md).
+
 Nhóm ADB.24C03.09 · CSC12002 · Đối chiếu ngày 30/11/2026  
 Mã nguồn kiểm tra trên `quanw12/fitlifehub`, nhánh `main`, commit `692b6bcb03bc7cd72dc292e43724fe96fdc302c5`.
 

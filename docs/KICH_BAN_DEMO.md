@@ -1,46 +1,22 @@
-# Kịch bản demo hiệu quả giải pháp
+# Kịch bản demo K1–K8
 
-Hiện có phần M4 (Quân). Khi M1 đến M3 ghép xong, thêm kịch bản K2 (check-in), K3 (đặt lịch đồng thời), K5 (thanh toán) theo cùng khung.
+Dựng CSDL và chạy app theo [README](../README.md). Trên dữ liệu mẫu, chọn nhân viên đang công tác cùng chi nhánh. Trong các kịch bản liên mảng, dùng hội viên mới để có thể xác định đúng lượt vào, gói và điểm phát sinh.
 
-## Chuẩn bị
-
-- Đóng bớt ứng dụng nặng. Máy thiếu RAM làm SQL Server Express tải chậm.
-- CSDL đã nạp theo `docs/THU_TU_SINH_DU_LIEU.md`.
-- Chạy app, mở `http://localhost:5199`:
-
-```bash
-"$LOCALAPPDATA/Microsoft/dotnet/dotnet.exe" run --project app/FitLifeHub.App --urls http://localhost:5199
-```
-
-## Demo 1. K7: PT đổi chi nhánh, hoa hồng đúng theo ngày dạy (VĐ5)
-
-| Bước | Thao tác | Kết quả cần thấy |
+| Kịch bản | Thao tác trên ứng dụng | Kết quả cần quan sát |
 |---|---|---|
-| 1 | Trang Điều chuyển, nhập `NV0007` | NV0007 có 3 giai đoạn, đổi chi nhánh ngày 27/11/2025 và 30/06/2026 |
-| 2 | Trang NV tại thời điểm, `NV0007`, ngày 15/06/2026 | CN08 Hải Châu, không phải chi nhánh hiện tại |
-| 3 | Dashboard, tháng 01/06/2026 | Tổng hoa hồng theo đúng chi nhánh công tác; 98 buổi lệch được liệt kê để đối soát |
-| 4 | Nêu số so sánh | Cách cũ gán sai 3.557 trên 7.103 buổi, chênh 80,82 triệu đồng |
+| K1 · Mua gói | Tạo hội viên. Lập một hóa đơn có dòng GOI06 và dòng SP001 ở CN01. | Hai loại dòng tách riêng. Hàng đã được giữ tại kho CN01. Gói xuất hiện sau khi thu đủ. |
+| K2 · Check-in | Quét hội viên tại QR-CN02 rồi QR-CN01. Quét ra ở CN01. | CN02 bị từ chối có log. CN01 cho vào và chỉ có một lượt đang mở. |
+| K3 · Đặt lịch | Mở một khung tương lai của HLV CN01. Đặt bằng đúng gói, thử hai phiên cùng khung rồi hủy lịch thắng. | Một người đặt thành công. Hủy trước giờ hẹn cho phép đặt lại. |
+| K4 · Kết quả | Ghi kết quả cho một lịch đã diễn ra. Chấm điểm bằng mã hội viên đứng tên. | Trừ một buổi, ghi một kết quả. Mỗi lịch hoàn thành có tối đa một đánh giá. |
+| K5 · Loyalty | Ghi hai khoản thanh toán của một hóa đơn, lặp mã giao dịch ngoài và tra hạng. | Giao dịch lặp giữ nguyên tổng đã thu. Khi thu đủ, điểm và chi tiêu tăng tương ứng. |
+| K6 · Báo cáo | Chọn CN01, tháng 10/2026 ở màn hình lấp đầy và doanh thu. | Lấp đầy phân bổ thời lượng theo giờ. Doanh thu tổng hợp theo nhóm dòng và tháng. |
+| K7 · Hoa hồng | Tra ngày công tác của HLV ở hai giai đoạn, xem Dashboard rồi chạy kiểm thử M4. | Buổi trước và sau điều chuyển tính theo hai chi nhánh tương ứng. |
+| K8 · Bán vượt tồn | Chạy công cụ hai phiên bán món cuối. Hủy hóa đơn hỗn hợp còn đủ điều kiện hoàn. | Một quầy bán được món cuối. Hoàn hàng và tiền đúng một lần, không âm kho. |
 
-## Demo 2. Hiệu năng TRƯỚC và SAU
+Không cần chờ lịch PT tới giờ khi chạy [kiểm thử liên mảng](../tools/kiem_thu_lien_mang.py). Bộ kiểm thử tạo một lịch mô phỏng đã qua để kiểm kết quả, đánh giá và chặn hoàn gói đã dùng.
 
-Chạy trong SSMS với Include Actual Execution Plan, dùng truy vấn QM07C và QM07B trong `sql/05_truy_van_mang_quan.sql`.
+Để chạy K8 trong Git Bash, tại thư mục repo đặt `FITLIFE_DB` thành tên CSDL thử rồi chạy:
 
-| Bước | Thao tác | Số đã đo |
-|---|---|---|
-| 1 | Chạy `sql/06b_VD5_go_giai_phap.sql`, chạy QM07C | 29.195 logical reads, 219 ms |
-| 2 | Chạy `sql/06_VD5_ap_giai_phap.sql`, chạy QM07B | 240 logical reads, 43 ms |
-| 3 | Mở `sql/ket_qua/mang_quan/plan` để so sánh plan | Từ seek theo từng buổi sang seek theo từng giai đoạn |
-
-Thời gian có thể khác khi demo. Logical reads ổn định hơn.
-
-## Demo 3. Ràng buộc nghiệp vụ
-
-| Bước | Thao tác | Kết quả cần thấy |
-|---|---|---|
-| 1 | Trang Điều chuyển, chọn đúng chi nhánh hiện tại | Báo chi nhánh đích trùng chi nhánh hiện tại, không đổi dữ liệu |
-| 2 | Chạy `sql/07_kiem_thu_nghiep_vu.sql` | 21/21 ca DAT, gồm từ chối điều chuyển nhân sự khi còn lịch PT, bộ khóa ghép của nhật ký và số tồn khi chuyển hàng bị từ chối |
-| 3 | Chạy `bash tools/test_ban_dong_thoi.sh` (K8) | 10/10 vòng, đúng một quầy bán được món cuối |
-
-## Kiểm thử app đã thực hiện
-
-Đã kiểm qua HTTP tám tuyến GET của M4 và ba ca POST. Form chặn ngày sai định dạng, báo lỗi nếu chọn chi nhánh đang công tác và cập nhật được hai giai đoạn khi điều chuyển thành công. Kiểm thử liên phân hệ được thực hiện sau khi ghép M1, M2 và M3.
+~~~bash
+FITLIFE_DB=FitLifeHub_Demo bash tools/test_ban_dong_thoi.sh
+~~~
