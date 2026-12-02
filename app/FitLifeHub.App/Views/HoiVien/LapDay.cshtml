@@ -1,0 +1,11 @@
+@using System.Data
+@model DataTable
+<h2>Lấp đầy theo giờ</h2>
+@if (ViewBag.Err is string err) { <p class="err">@err</p> }
+<form method="get" class="inline">
+    <partial name="_ChonChiNhanh" />
+    <div><label for="tu">Từ ngày</label><input type="date" id="tu" name="tu" value="@($"{ViewBag.Tu:yyyy-MM-dd}")" required /></div>
+    <div><label for="den">Đến trước ngày</label><input type="date" id="den" name="den" value="@($"{ViewBag.Den:yyyy-MM-dd}")" required /></div>
+    <button>Xem</button>
+</form>
+<partial name="_Bang" model="Model" />

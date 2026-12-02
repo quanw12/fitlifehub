@@ -1,0 +1,10 @@
+USE FitLifeHub;
+GO
+-- Bố trí log theo tháng. Các khóa UNIQUE không chứa tháng vẫn trên PRIMARY.
+CREATE PARTITION FUNCTION pf_check_in_thang(DATETIME2(0))
+AS RANGE RIGHT FOR VALUES ('20251101', '20251201', '20260101', '20260201', '20260301', '20260401', '20260501', '20260601', '20260701', '20260801', '20260901', '20261001', '20261101', '20261201', '20270101', '20270201', '20270301', '20270401', '20270501', '20270601', '20270701', '20270801', '20270901', '20271001', '20271101');
+CREATE PARTITION SCHEME ps_check_in_thang AS PARTITION pf_check_in_thang ALL TO ([PRIMARY]);
+CREATE CLUSTERED INDEX cx_check_in ON dbo.check_in(thoi_gian_vao, ma_check_in)
+    WITH (DROP_EXISTING = ON) ON ps_check_in_thang(thoi_gian_vao);
+GO
+

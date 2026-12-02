@@ -302,13 +302,21 @@ GO
 CREATE SCHEMA seed;
 GO
 CREATE TABLE seed.so (n INT NOT NULL PRIMARY KEY);
-/* Dùng VALUES thay vì cross join sys.all_objects: ước lượng nhỏ, không chờ cấp bộ nhớ trên Express. */
-;WITH d AS (SELECT v FROM (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9)) t(v))
-INSERT seed.so(n)
-SELECT x.n FROM (SELECT n = 1 + a.v + 10*b.v + 100*c.v + 1000*e.v + 10000*f.v + 100000*g.v
-                 FROM d a, d b, d c, d e, d f, d g) x
-WHERE x.n <= 400000
-OPTION (MAXDOP 1);
+/* Sinh theo lô nhỏ để SQL Server Express không cần cấp bộ nhớ cho một phép sắp xếp lớn. */
+SET NOCOUNT ON;
+INSERT seed.so(n) VALUES (1);
+DECLARE @n INT = 1;
+WHILE @n < 1024
+BEGIN
+    INSERT seed.so(n) SELECT n + @n FROM seed.so WHERE n <= @n;
+    SET @n *= 2;
+END;
+WHILE @n < 400000
+BEGIN
+    INSERT seed.so(n) SELECT n + @n FROM seed.so WHERE n <= 1024 AND n <= 400000 - @n;
+    SET @n += 1024;
+END;
+SET NOCOUNT OFF;
 GO
 /* Cùng (khóa, n) luôn ra cùng r1..r4, nên mọi máy sinh dữ liệu giống nhau. */
 CREATE FUNCTION seed.rng(@k VARCHAR(30), @n BIGINT) RETURNS TABLE AS RETURN

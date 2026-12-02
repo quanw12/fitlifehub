@@ -27,7 +27,9 @@ Script `sql/00_tao_csdl_tong.sql` tạo 25 bảng đúng theo thứ tự dưới
 | 3 | `sql/tam_thoi/02_TAM_du_lieu_mang_khac.sql` | **Tạm thời.** Thay bằng script của Thuận, Phong, Thanh khi có |
 | 4 | `sql/03_sinh_nhat_ky_ton_kho.sql` | Chạy sau khi đã có hóa đơn. Chạy lại được khi hóa đơn đổi |
 | 5 | `sql/04_doi_tuong_nhan_su_kho.sql` | Trigger, hàm, thủ tục |
-| 6 | `sql/99_kiem_tra_toan_ven.sql` | Mọi dòng `so_loi` phải bằng 0 |
+| 6 | `sql/10_m1_hoi_vien.sql` | Ánh xạ gói theo chi nhánh, tạo cửa và thủ tục hội viên |
+| 7 | `sql/11_vd1_phan_vung.sql` | Phân vùng log check-in theo tháng |
+| 8 | `sql/99_kiem_tra_toan_ven.sql` | Mọi dòng `so_loi` phải bằng 0 |
 
 Trigger `trg_lsct_chong_chong_lan` được tạo ở bước 5, sau khi nạp dữ liệu, để nạp hàng loạt không bị chậm. Bước 6 kiểm tra lại các quy tắc mà trigger sẽ bảo vệ.
 
@@ -40,6 +42,8 @@ sqlcmd -S localhost\SQLEXPRESS -E -C -f 65001 -b -i sql/00_tao_csdl_tong.sql
 ```
 
 Tham số `-f 65001` bắt buộc để giữ đúng tiếng Việt.
+
+Sau bước 7, chạy `sql/12_kiem_thu_m1.sql` để kiểm check-in đúng/sai chi nhánh, lượt vào đang mở, báo cáo lấp đầy và bảo lưu. Các ca quay lui dữ liệu sau khi chạy xong.
 
 ## Quy ước khi viết script sinh dữ liệu
 
