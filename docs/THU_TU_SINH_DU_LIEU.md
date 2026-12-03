@@ -1,50 +1,25 @@
-# Thứ tự tạo bảng và sinh dữ liệu theo khóa ngoại
+# Dựng dữ liệu và kiểm tra FitLife Hub
 
-Script `sql/00_tao_csdl_tong.sql` tạo 25 bảng đúng theo thứ tự dưới đây. Sinh dữ liệu theo cùng thứ tự thì không vi phạm khóa ngoại.
+Chạy từ thư mục repo bằng PowerShell. SQL Server 2025 Express, sqlcmd và Windows Authentication là môi trường đã kiểm chứng. Đặt một tên CSDL mới để giữ các bản đang dùng.
 
-| Tầng | Bảng | Phụ trách sinh dữ liệu |
+~~~powershell
+.\tools\khoi_tao.ps1 -Database FitLifeHub_Demo
+.\tools\khoi_tao.ps1 -Database FitLifeHub_Demo -ChiKiemTra
+~~~
+
+| Thứ tự | Script | Dữ liệu và đối tượng |
 |---|---|---|
-| 1 | `chi_nhanh`, `dich_vu`, `san_pham` | Quân |
-| 1 | `hoi_vien`, `goi_dich_vu` | Thuận |
-| 1 | `hang_thanh_vien`, `loyalty_job` | Thanh |
-| 2 | `chi_nhanh_dich_vu`, `nhan_vien`, `ton_kho` | Quân |
-| 2 | `cua_kiem_soat` | Thuận |
-| 2 | `loyalty_hoi_vien`, `doanh_thu_ngay` | Thanh |
-| 3 | `lich_su_cong_tac` | Quân |
-| 3 | `hlv` | Phong |
-| 3 | `hoa_don` | Thanh |
-| 4 | `chi_tiet_hoa_don`, `thanh_toan`, `lich_su_diem` | Thanh |
-| 4 | `nhat_ky_ton_kho` (cần cặp `ton_kho` đã tạo, `hoa_don` và `chi_tiet_hoa_don` để sinh dữ liệu bán) | Quân |
-| 4 | `dang_ky_goi` (cần `chi_tiet_hoa_don`), `check_in` | Thuận |
-| 5 | `lich_hen_pt`, `buoi_day_pt`, `danh_gia_hlv` | Phong |
+| 1 | `00_tao_csdl_tong.sql`, `01_du_lieu_nen_nhan_su_kho.sql` | Bảng gốc, dữ liệu chi nhánh, nhân sự, sản phẩm |
+| 2 | `02_du_lieu_lien_mang.sql` | Hội viên, hóa đơn, đăng ký và lịch PT cùng chi nhánh |
+| 3 | `03_sinh_nhat_ky_ton_kho.sql`, `04_doi_tuong_nhan_su_kho.sql` | Nhật ký, dữ liệu và thủ tục M4 |
+| 4 | `10_m1_hoi_vien.sql`, `11_vd1_phan_vung.sql`, `13_du_lieu_check_in.sql`, `14_vd3_lap_day.sql` | Gói tại chi nhánh, cửa, log check-in và báo cáo lấp đầy |
+| 5 | `20_m3_hoa_don.sql`, `21_vd3_phan_vung_hoa_don.sql`, `22_du_lieu_m3.sql`, `24_gia_goi_chi_nhanh.sql` | Hóa đơn, thanh toán, phân vùng, điểm, doanh thu và giá gói theo chi nhánh |
+| 6 | `30_m2_lich_pt.sql`, `32_du_lieu_danh_gia.sql`, `06_VD5_ap_giai_phap.sql` | Khung, lịch, đánh giá và chỉ mục VĐ5 |
 
-## Chạy từ đầu
+Bộ dữ liệu đầy đủ mô phỏng tối đa 14.000 lượt/ngày trong tháng 10/2026. Nhiều lượt trong ngày của cùng một hội viên là dữ liệu sinh để kiểm tra báo cáo lấp đầy. Phép đo tải ở mức CSDL được mô tả riêng trong [hồ sơ tổng kết](nop/README.md).
 
-| Bước | File | Ghi chú |
-|---|---|---|
-| 1 | `sql/00_tao_csdl_tong.sql` | Xóa và tạo lại CSDL `FitLifeHub` |
-| 2 | `sql/01_du_lieu_nen_nhan_su_kho.sql` | Chi nhánh, nhân sự, sản phẩm |
-| 3 | `sql/tam_thoi/02_TAM_du_lieu_mang_khac.sql` | **Tạm thời.** Thay bằng script của Thuận, Phong, Thanh khi có |
-| 4 | `sql/03_sinh_nhat_ky_ton_kho.sql` | Chạy sau khi đã có hóa đơn. Chạy lại được khi hóa đơn đổi |
-| 5 | `sql/04_doi_tuong_nhan_su_kho.sql` | Trigger, hàm, thủ tục |
-| 6 | `sql/10_m1_hoi_vien.sql` | Ánh xạ gói theo chi nhánh, tạo cửa và thủ tục hội viên |
-| 7 | `sql/11_vd1_phan_vung.sql` | Phân vùng log check-in theo tháng |
-| 8 | `sql/99_kiem_tra_toan_ven.sql` | Mọi dòng `so_loi` phải bằng 0 |
+Với CSDL đã dựng từ bản tích hợp cũ, chạy riêng `24_gia_goi_chi_nhanh.sql`. Nếu CSDL mang tên khác, đổi dòng `USE FitLifeHub` sang tên đó trước khi chạy. Script chuyển giá và trạng thái mở bán cũ đến từng cặp chi nhánh–gói rồi cập nhật thủ tục lập hóa đơn trong cùng một giao dịch. Giá trên các hóa đơn đã lập được giữ theo chứng từ. Ngày bắt đầu cung cấp chưa biết được để trống.
 
-Trigger `trg_lsct_chong_chong_lan` được tạo ở bước 5, sau khi nạp dữ liệu, để nạp hàng loạt không bị chậm. Bước 6 kiểm tra lại các quy tắc mà trigger sẽ bảo vệ.
+Mỗi ngày ngoài giờ cao điểm, chạy `EXEC dbo.sp_lam_moi_loyalty` để cập nhật mốc chi tiêu 12 tháng. Màn hình tra cứu tự làm mới từng hội viên nếu bản ghi của người đó đã cũ. Khi sang năm tiếp theo, bổ sung mốc phân vùng tháng cho check-in và hóa đơn để tiếp tục tách dữ liệu theo tháng.
 
-Nếu đang dùng CSDL từ bản trước, có thể chạy riêng bước 5 để thêm khóa ngoại ghép `QT_FK04_nk_ton`. SQL Server kiểm tra các bản ghi nhật ký hiện có trước khi thay hai khóa ngoại riêng. Nếu kiểm tra lỗi, đối chiếu các cặp `(ma_sp, ma_cn)` của nhật ký với `ton_kho` rồi chạy lại bước 5.
-
-## Lệnh chạy
-
-```bash
-sqlcmd -S localhost\SQLEXPRESS -E -C -f 65001 -b -i sql/00_tao_csdl_tong.sql
-```
-
-Tham số `-f 65001` bắt buộc để giữ đúng tiếng Việt.
-
-Sau bước 7, chạy `sql/12_kiem_thu_m1.sql` để kiểm check-in đúng/sai chi nhánh, lượt vào đang mở, báo cáo lấp đầy và bảo lưu. Các ca quay lui dữ liệu sau khi chạy xong.
-
-## Quy ước khi viết script sinh dữ liệu
-
-Dùng `seed.rng('khoa', n)` thay cho `NEWID()` để mọi máy sinh ra cùng dữ liệu, số đo so sánh được giữa các thành viên. Dùng `seed.so` làm bảng số. Không sinh dãy số bằng cross join `sys.all_objects` vì trên SQL Server Express câu lệnh có thể chờ cấp bộ nhớ rất lâu. Bảng tạm khai báo tay phải có `COLLATE DATABASE_DEFAULT` ở cột chuỗi.
+Kiểm tra bằng các script `12_kiem_thu_m1.sql`, `23_kiem_thu_m3.sql`, `07_kiem_thu_nghiep_vu.sql` và `99_kiem_tra_toan_ven.sql`. Script 99 báo lỗi nếu có chỉ tiêu khác 0. Kiểm thử đồng thời dùng CSDL mô phỏng `FitLifeHub_...` vì phát sinh hồ sơ và giao dịch thật trong cơ sở dữ liệu đó.

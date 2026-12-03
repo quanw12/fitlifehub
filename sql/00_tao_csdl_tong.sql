@@ -15,10 +15,7 @@ SET ANSI_NULLS ON;
 USE master;
 GO
 IF DB_ID(N'FitLifeHub') IS NOT NULL
-BEGIN
-    ALTER DATABASE FitLifeHub SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-    DROP DATABASE FitLifeHub;
-END
+    THROW 50001, N'CSDL FitLifeHub đã tồn tại. Hãy chọn tên CSDL mới.', 1;
 GO
 CREATE DATABASE FitLifeHub COLLATE Vietnamese_100_CI_AS;
 GO
@@ -93,6 +90,7 @@ GO
 CREATE TABLE dbo.chi_nhanh_dich_vu (
     ma_cn VARCHAR(20) NOT NULL CONSTRAINT QT_FK06 REFERENCES dbo.chi_nhanh(ma_cn),
     ma_dv VARCHAR(20) NOT NULL CONSTRAINT QT_FK07 REFERENCES dbo.dich_vu(ma_dv),
+    ngay_bat_dau DATE NULL CONSTRAINT DF_chi_nhanh_dich_vu_ngay DEFAULT (CONVERT(DATE,SYSDATETIME())),
     CONSTRAINT QT_KT08 PRIMARY KEY (ma_cn, ma_dv)
 );
 CREATE TABLE dbo.nhan_vien (
