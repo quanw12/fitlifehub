@@ -34,6 +34,21 @@ UNION ALL SELECT N'RB-Q08 phiếu điều chuyển không đối xứng', COUNT(
 UNION ALL SELECT N'RB-Q17 dòng xuất lệch hóa đơn', COUNT(*)
     FROM dbo.nhat_ky_ton_kho n JOIN dbo.hoa_don h ON h.ma_hd = n.ma_hd
     WHERE n.loai_gd IN ('xuat_ban','hoan_huy') AND (n.ma_cn <> h.ma_cn OR n.ma_nv IS NULL OR n.ma_nv <> h.ma_nv)
+UNION ALL SELECT N'RB-Q17 số lượng xuất lệch dòng bán', COUNT(*)
+    FROM (SELECT ma_hd,ma_sp,sl=SUM(CONVERT(BIGINT,so_luong)) FROM dbo.chi_tiet_hoa_don
+          WHERE loai_dong='san_pham' GROUP BY ma_hd,ma_sp) c
+    FULL JOIN (SELECT ma_hd,ma_sp,sl=-SUM(CONVERT(BIGINT,so_luong_thay_doi)) FROM dbo.nhat_ky_ton_kho
+               WHERE loai_gd='xuat_ban' GROUP BY ma_hd,ma_sp) n
+      ON n.ma_hd=c.ma_hd AND n.ma_sp=c.ma_sp
+    WHERE ISNULL(c.sl,0)<>ISNULL(n.sl,0)
+UNION ALL SELECT N'RB-Q17 số lượng hoàn lệch hóa đơn hủy', COUNT(*)
+    FROM (SELECT c.ma_hd,c.ma_sp,sl=CASE WHEN h.trang_thai='da_huy' THEN SUM(CONVERT(BIGINT,c.so_luong)) ELSE CONVERT(BIGINT,0) END
+          FROM dbo.chi_tiet_hoa_don c JOIN dbo.hoa_don h ON h.ma_hd=c.ma_hd
+          WHERE c.loai_dong='san_pham' GROUP BY c.ma_hd,c.ma_sp,h.trang_thai) c
+    FULL JOIN (SELECT ma_hd,ma_sp,sl=SUM(CONVERT(BIGINT,so_luong_thay_doi)) FROM dbo.nhat_ky_ton_kho
+               WHERE loai_gd='hoan_huy' GROUP BY ma_hd,ma_sp) n
+      ON n.ma_hd=c.ma_hd AND n.ma_sp=c.ma_sp
+    WHERE ISNULL(c.sl,0)<>ISNULL(n.sl,0)
 UNION ALL SELECT N'HD-RB09 NV lập hóa đơn sai chi nhánh', COUNT(*)
     FROM dbo.hoa_don h WHERE NOT EXISTS (SELECT 1 FROM dbo.lich_su_cong_tac l
       WHERE l.ma_nv = h.ma_nv AND l.ma_cn = h.ma_cn AND l.tu_ngay <= h.ngay_lap AND (l.den_ngay IS NULL OR h.ngay_lap < l.den_ngay))
@@ -46,6 +61,26 @@ UNION ALL SELECT N'RB05 lịch ngoài hạn gói', COUNT(*)
     FROM dbo.lich_hen_pt p JOIN dbo.dang_ky_goi d ON d.ma_dk = p.ma_dk WHERE p.ngay_hen NOT BETWEEN d.ngay_bat_dau AND d.ngay_het_han
 UNION ALL SELECT N'Lịch PT dùng gói khác chi nhánh', COUNT(*)
     FROM dbo.lich_hen_pt p JOIN dbo.dang_ky_goi d ON d.ma_dk=p.ma_dk WHERE p.ma_cn<>d.ma_cn
+UNION ALL SELECT N'Khung PT mở sai giờ hoặc nơi công tác', COUNT(*)
+    FROM dbo.khung_pt k JOIN dbo.chi_nhanh c ON c.ma_cn=k.ma_cn
+    WHERE k.dang_mo=1 AND (k.gio_bat_dau<c.gio_mo_cua
+      OR DATEADD(HOUR,1,DATEADD(SECOND,DATEDIFF(SECOND,CONVERT(TIME(0),'00:00'),k.gio_bat_dau),CONVERT(DATETIME2(0),k.ngay)))
+         > CASE WHEN c.gio_dong_cua IS NULL THEN DATEADD(DAY,1,CONVERT(DATETIME2(0),k.ngay))
+                ELSE DATEADD(SECOND,DATEDIFF(SECOND,CONVERT(TIME(0),'00:00'),c.gio_dong_cua),CONVERT(DATETIME2(0),k.ngay)) END
+      OR NOT EXISTS (SELECT 1 FROM dbo.lich_su_cong_tac h WHERE h.ma_nv=k.ma_nv AND h.ma_cn=k.ma_cn
+        AND h.chuc_vu='hlv' AND k.ngay>=h.tu_ngay AND (h.den_ngay IS NULL OR k.ngay<h.den_ngay)))
+UNION ALL SELECT N'Lễ tân đặt hộ sai chi nhánh hoặc chức vụ', COUNT(*)
+    FROM dbo.lich_hen_pt l WHERE l.ma_le_tan_dat IS NOT NULL AND NOT EXISTS (
+      SELECT 1 FROM dbo.lich_su_cong_tac h WHERE h.ma_nv=l.ma_le_tan_dat AND h.ma_cn=l.ma_cn
+        AND h.chuc_vu='le_tan' AND CONVERT(DATE,l.thoi_gian_tao)>=h.tu_ngay
+        AND (h.den_ngay IS NULL OR CONVERT(DATE,l.thoi_gian_tao)<h.den_ngay))
+UNION ALL SELECT N'Đánh giá PT sai hội viên hoặc kết quả', COUNT(*)
+    FROM dbo.danh_gia_hlv dg WHERE NOT EXISTS (
+      SELECT 1 FROM dbo.buoi_day_pt b JOIN dbo.lich_hen_pt l ON l.ma_lich=b.ma_lich
+      JOIN dbo.dang_ky_goi dk ON dk.ma_dk=l.ma_dk
+      WHERE b.ma_buoi_day=dg.ma_buoi_day AND dg.ma_hv=dk.ma_hv
+        AND b.ket_qua='hoan_thanh' AND l.trang_thai='da_hoan_thanh'
+        AND dg.thoi_gian_danh_gia>=b.thoi_gian_kt_thuc_te)
 UNION ALL SELECT N'Hội viên có nhiều lượt vào đang mở', COUNT(*)
     FROM (SELECT ma_hv FROM dbo.check_in WHERE ket_qua='hop_le' AND thoi_gian_ra IS NULL GROUP BY ma_hv HAVING COUNT(*)>1) x
 UNION ALL SELECT N'Thanh toán thành công lệch hóa đơn', COUNT(*)

@@ -113,6 +113,13 @@ def test(connect):
         hd_a, a_total = invoice(hv_a, product=True)
         hd_a2, a2_total = invoice(hv_a)
         hd_b, b_total = invoice(hv_b)
+        sold, moved = query(db, """
+            SELECT (SELECT COALESCE(SUM(so_luong),0) FROM dbo.chi_tiet_hoa_don
+                    WHERE ma_hd=? AND loai_dong='san_pham'),
+                   (SELECT COALESCE(SUM(so_luong_thay_doi),0) FROM dbo.nhat_ky_ton_kho
+                    WHERE ma_hd=? AND loai_gd='xuat_ban')
+            """, hd_a, hd_a)
+        assert sold == -moved, (sold, moved)
         pay = "EXEC dbo.sp_thanh_toan ?,?,?,'tien_mat'"
         reject(51109, lambda: query(db, pay, hd_a, key("TT"), int(a_total + 1)))
         results = simultaneous(connect, (pay, hd_a, key("TT"), a_total), (pay, hd_a2, key("TT"), a2_total))
@@ -142,6 +149,9 @@ def test(connect):
             next_day += timedelta(days=1)
         slot_1, = query(db, "EXEC dbo.sp_tao_khung_pt ?,'CN01',?,'10:00',1", nv_1, next_day)
         slot_2, = query(db, "EXEC dbo.sp_tao_khung_pt ?,'CN02',?,'10:00',1", nv_2, next_day)
+        reject(51222, lambda: query(db,
+            "INSERT dbo.khung_pt(ma_nv,ma_cn,ngay,gio_bat_dau) VALUES (?,'CN01',?,'23:00')",
+            nv_1, next_day))
         book = "EXEC dbo.sp_dat_lich_pt ?,?,?,?"
         reject(51209, lambda: query(db, book, key("LH"), hv_a, dk_a, slot_2))
         members, packages, appointments = (hv_a, hv_b), (dk_a, dk_b), (key("LH"), key("LH"))
@@ -150,6 +160,12 @@ def test(connect):
         won = results.index(None)
         lost = 1 - won
         query(db, "EXEC dbo.sp_huy_lich_pt ?,?", appointments[won], members[won])
+        reject(51220, lambda: query(db, """
+            INSERT dbo.lich_hen_pt(ma_lich,ma_dk,ma_cn,ma_nv,ngay_hen,gio_bat_dau,
+                                   trang_thai,ma_khung,ma_le_tan_dat)
+            SELECT ?,?,ma_cn,ma_nv,ngay,gio_bat_dau,'da_dat',ma_khung,?
+            FROM dbo.khung_pt WHERE ma_khung=?
+            """, key("LH"), dk_a, nv_1, slot_1))
         query(db, book, appointments[lost], members[lost], packages[lost], slot_1)
         query(db, "EXEC dbo.sp_bao_luu_goi ?,0", packages[lost])
         assert query(db, "SELECT trang_thai FROM dbo.lich_hen_pt WHERE ma_lich=?", appointments[lost])[0] == "hoi_vien_huy"
@@ -187,12 +203,20 @@ def test(connect):
         reject(51218, lambda: query(db, review, key("DG"), past_booking, hv_b))
         query(db, review, key("DG"), past_booking, hv_a)
         reject(51219, lambda: query(db, review, key("DG"), past_booking, hv_a))
+        result_id, = query(db, "SELECT ma_buoi_day FROM dbo.buoi_day_pt WHERE ma_lich=?", past_booking)
+        reject(51221, lambda: query(db,
+            "UPDATE dbo.danh_gia_hlv SET ma_hv=? WHERE ma_buoi_day=?", hv_b, result_id))
         reject(51111, lambda: query(db, "EXEC dbo.sp_huy_hoa_don ?,N'Kiểm hoàn gói đã dùng'", hd_a2))
         print("ĐẠT M2/M3 · Kết quả trừ một buổi, đánh giá đúng hội viên, gói đã dùng không được hoàn")
 
         query(db, "EXEC dbo.sp_huy_hoa_don ?,N'Kiểm hoàn hóa đơn hỗn hợp'", hd_a)
         query(db, "EXEC dbo.sp_huy_hoa_don ?,N'Kiểm hoàn lặp'", hd_a)
         assert query(db, "SELECT so_luong FROM dbo.ton_kho WHERE ma_cn='CN01' AND ma_sp='SP001'")[0] == stock
+        refunded, = query(db, """
+            SELECT COALESCE(SUM(so_luong_thay_doi),0) FROM dbo.nhat_ky_ton_kho
+            WHERE ma_hd=? AND loai_gd IN ('xuat_ban','hoan_huy')
+            """, hd_a)
+        assert refunded == 0, refunded
         assert query(db, "SELECT tong_chi_tieu_12t FROM dbo.loyalty_hoi_vien WHERE ma_hv=?", hv_a)[0] == a2_total
         print("ĐẠT M3/M4 · Hủy toàn bộ hóa đơn hỗn hợp hoàn kho và điểm đúng một lần")
 

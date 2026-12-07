@@ -116,7 +116,7 @@ public class LichPtController(ISqlDb db) : Controller
             await db.QueryAsync(proc, bind, isProc: true);
             TempData["Ok"] = message;
         }
-        catch (SqlException ex) when (ex.Number is >= 51200 and <= 51219)
+        catch (SqlException ex) when (ex.Number is >= 51200 and <= 51222)
         {
             TempData["Err"] = ex.Message;
         }

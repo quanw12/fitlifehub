@@ -10,6 +10,7 @@ SET ANSI_WARNINGS ON;
 DELETE dbo.nhat_ky_ton_kho WHERE ma_sp = 'SPTEST';
 DELETE dbo.ton_kho WHERE ma_sp = 'SPTEST';
 DELETE dbo.san_pham WHERE ma_sp = 'SPTEST';
+DELETE dg FROM dbo.danh_gia_hlv dg JOIN dbo.buoi_day_pt b ON b.ma_buoi_day=dg.ma_buoi_day WHERE b.ma_nv='NVTEST';
 DELETE dbo.buoi_day_pt WHERE ma_nv = 'NVTEST';
 DELETE dbo.lich_hen_pt WHERE ma_nv = 'NVTEST';
 DELETE dbo.khung_pt WHERE ma_nv = 'NVTEST';
@@ -25,7 +26,12 @@ DECLARE @loi INT;
 /* Nhân viên test: nhận việc tại CN01 ngày 01/01/2026, điều chuyển sang CN05 ngày 15/06/2026. */
 EXEC dbo.sp_tao_nhan_vien 'NVTEST', 'LSTEST1', N'PT kiểm thử', 'hlv', 12000000, '2026-01-01', 'CN01';
 INSERT dbo.hlv VALUES ('NVTEST', N'Tăng cơ');
+INSERT dbo.khung_pt(ma_nv,ma_cn,ngay,gio_bat_dau)
+VALUES ('NVTEST','CN01','2026-06-20','09:00');
 EXEC dbo.sp_dieu_chuyen_nv 'NVTEST', 'CN05', '2026-06-15', 'LSTEST2', N'Kiểm thử K7';
+INSERT @kq SELECT N'Khung trống tại chi nhánh cũ đóng khi điều chuyển',
+    CASE WHEN dang_mo=0 THEN 'DAT' ELSE 'KHONG DAT' END, CONCAT(N'dang_mo=',dang_mo)
+FROM dbo.khung_pt WHERE ma_nv='NVTEST' AND ma_cn='CN01' AND ngay='2026-06-20';
 
 INSERT @kq SELECT N'RB-Q03 điều chuyển đóng cũ, mở mới', CASE WHEN COUNT(*) = 2 AND MIN(den_ngay) = '2026-06-15' AND MAX(ma_cn) = 'CN05' THEN 'DAT' ELSE 'KHONG DAT' END, CONCAT(COUNT(*), N' giai đoạn') FROM dbo.lich_su_cong_tac WHERE ma_nv = 'NVTEST';
 INSERT @kq SELECT N'RB-Q12 ma_cn_hien_tai đồng bộ qua trigger', CASE WHEN ma_cn_hien_tai = 'CN05' THEN 'DAT' ELSE 'KHONG DAT' END, ma_cn_hien_tai FROM dbo.nhan_vien WHERE ma_nv = 'NVTEST';
@@ -52,6 +58,14 @@ FROM dbo.khung_pt WHERE ma_nv='NVTEST' AND ngay='2026-06-20';
 INSERT dbo.buoi_day_pt(ma_buoi_day, ma_lich, ma_nv, ma_cn, thoi_gian_bd_thuc_te, thoi_gian_kt_thuc_te, ket_qua) VALUES
 ('BDTEST1','LHTEST1','NVTEST','CN01','2026-06-10 10:00','2026-06-10 11:00','hoan_thanh'),
 ('BDTEST2','LHTEST2','NVTEST','CN05','2026-06-20 10:00','2026-06-20 11:00','vang_mat');
+BEGIN TRY
+    INSERT dbo.danh_gia_hlv(ma_danh_gia,ma_buoi_day,ma_hv,diem,thoi_gian_danh_gia)
+    VALUES ('DGTEST','BDTEST2','HV000001',5,'2026-06-20 12:00');
+    INSERT @kq VALUES (N'Đánh giá buổi vắng mặt bị chặn', 'KHONG DAT', N'Không báo lỗi');
+END TRY BEGIN CATCH
+    INSERT @kq VALUES (N'Đánh giá buổi vắng mặt bị chặn',
+        CASE WHEN ERROR_NUMBER()=51221 THEN 'DAT' ELSE 'KHONG DAT' END, ERROR_MESSAGE());
+END CATCH;
 
 DECLARE @hh TABLE(ma_nv VARCHAR(20), ho_ten NVARCHAR(100), ma_cn VARCHAR(20), ten_cn NVARCHAR(100), so_buoi INT, muc DECIMAL(12,0), hoa_hong DECIMAL(14,0));
 INSERT @hh EXEC dbo.sp_tinh_hoa_hong_pt '2026-06-01', '2026-07-01';
@@ -88,7 +102,12 @@ END CATCH;
 
 /* Hết lịch thì nghỉ việc được; ma_cn_hien_tai về NULL. */
 UPDATE dbo.lich_hen_pt SET trang_thai = 'hlv_huy', thoi_gian_huy = SYSDATETIME() WHERE ma_lich = 'LHTEST3';
+INSERT dbo.khung_pt(ma_nv,ma_cn,ngay,gio_bat_dau)
+VALUES ('NVTEST','CN05','2026-12-11','09:00');
 EXEC dbo.sp_nghi_viec_nv 'NVTEST', '2026-12-01';
+INSERT @kq SELECT N'Khung trống đóng khi HLV nghỉ việc',
+    CASE WHEN dang_mo=0 THEN 'DAT' ELSE 'KHONG DAT' END, CONCAT(N'dang_mo=',dang_mo)
+FROM dbo.khung_pt WHERE ma_nv='NVTEST' AND ma_cn='CN05' AND ngay='2026-12-11';
 INSERT @kq SELECT N'QT-F06 nghỉ việc đóng giai đoạn, xóa chi nhánh hiện tại', CASE WHEN v.trang_thai = 'nghi_viec' AND v.ma_cn_hien_tai IS NULL AND NOT EXISTS (SELECT 1 FROM dbo.lich_su_cong_tac l WHERE l.ma_nv = v.ma_nv AND l.den_ngay IS NULL) THEN 'DAT' ELSE 'KHONG DAT' END, v.trang_thai FROM dbo.nhan_vien v WHERE v.ma_nv = 'NVTEST';
 
 /* Tồn kho: nhập, kiểm kê, điều chuyển, xuất vượt tồn. */
@@ -169,6 +188,7 @@ END CATCH;
 DELETE dbo.nhat_ky_ton_kho WHERE ma_sp = 'SPTEST';
 DELETE dbo.ton_kho WHERE ma_sp = 'SPTEST';
 DELETE dbo.san_pham WHERE ma_sp = 'SPTEST';
+DELETE dg FROM dbo.danh_gia_hlv dg JOIN dbo.buoi_day_pt b ON b.ma_buoi_day=dg.ma_buoi_day WHERE b.ma_nv='NVTEST';
 DELETE dbo.buoi_day_pt WHERE ma_nv = 'NVTEST';
 DELETE dbo.lich_hen_pt WHERE ma_nv = 'NVTEST';
 DELETE dbo.khung_pt WHERE ma_nv = 'NVTEST';
@@ -181,6 +201,6 @@ DELETE dbo.nhan_vien WHERE ma_nv = 'NVTEST';
 
 SELECT stt, ket_qua, ca, chi_tiet FROM @kq ORDER BY stt;
 SELECT tong = COUNT(*), dat = SUM(CASE WHEN ket_qua = 'DAT' THEN 1 ELSE 0 END) FROM @kq;
-IF (SELECT COUNT(*) FROM @kq) <> 21 OR EXISTS (SELECT 1 FROM @kq WHERE ket_qua <> 'DAT')
-    THROW 50590, N'Kiểm thử mảng Nhân sự và Tồn kho chưa đạt đủ 21 ca.', 1;
+IF (SELECT COUNT(*) FROM @kq) <> 24 OR EXISTS (SELECT 1 FROM @kq WHERE ket_qua <> 'DAT')
+    THROW 50590, N'Kiểm thử mảng Nhân sự, Tồn kho và PT chưa đạt đủ 24 ca.', 1;
 GO

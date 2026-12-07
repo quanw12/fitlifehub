@@ -1,4 +1,3 @@
-<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" agent="Codex" compressed="false" pages="5">
   <diagram id="er-hlv" name="ERD chung">
     <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1870" pageHeight="1430" background="#ffffff" math="0" shadow="0">
@@ -61,7 +60,15 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="r9" edge="1" parent="1" source="chi_nhanh" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0.8260869565217391;exitY=1;exitPerimeter=0;entryX=0;entryY=0.48;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;" target="hoa_don" value="phát hành tại">
-          <mxGeometry relative="1" x="-0.22" as="geometry"><Array as="points"><mxPoint x="850" y="400" /><mxPoint x="1240" y="400" /><mxPoint x="1240" y="728" /></Array><mxPoint x="0" y="-11" as="offset" /></mxGeometry></mxCell>
+          <mxGeometry relative="1" x="-0.22" as="geometry">
+            <mxPoint y="-11" as="offset" />
+            <Array as="points">
+              <mxPoint x="850" y="400" />
+              <mxPoint x="1240" y="400" />
+              <mxPoint x="1240" y="728" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
         <mxCell id="r10" edge="1" parent="1" source="nhan_vien" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0.82609;exitY=1.0;exitPerimeter=0;entryX=0.0;entryY=0.2;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;" target="hoa_don" value="lập">
           <mxGeometry relative="1" x="0.625" as="geometry">
             <mxPoint y="-11" as="offset" />
@@ -96,7 +103,15 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="r16" edge="1" parent="1" source="goi_chi_nhanh" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0.6956521739130435;exitY=1;entryX=0;entryY=0.5714285714285714;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;exitPerimeter=0;" target="dong_goi" value="gói đã mua">
-          <mxGeometry relative="1" x="-0.57" as="geometry"><Array as="points"><mxPoint x="510" y="570" /><mxPoint x="11" y="570" /><mxPoint x="11" y="1150" /></Array><mxPoint x="11" y="-35" as="offset" /></mxGeometry></mxCell>
+          <mxGeometry relative="1" x="-0.57" as="geometry">
+            <mxPoint x="11" y="-35" as="offset" />
+            <Array as="points">
+              <mxPoint x="510" y="570" />
+              <mxPoint x="11" y="570" />
+              <mxPoint x="11" y="1150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
         <mxCell id="r17" edge="1" parent="1" source="san_pham" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0.82609;exitY=1.0;exitPerimeter=0;entryX=0.13043;entryY=1.0;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;" target="dong_san_pham" value="sản phẩm bán">
           <mxGeometry relative="1" as="geometry">
             <mxPoint y="11" as="offset" />
@@ -173,7 +188,10 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="r27" edge="1" parent="1" source="le_tan" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0.5;exitY=0;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;" target="lich_hen_pt" value="đặt hộ">
-          <mxGeometry relative="1" x="0" as="geometry"><mxPoint x="-28" y="0" as="offset" /></mxGeometry></mxCell>
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="-28" as="offset" />
+          </mxGeometry>
+        </mxCell>
         <mxCell id="r28" edge="1" parent="1" source="ket_qua_pt" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;" target="danh_gia_hlv" value="được đánh giá">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="67" as="offset" />
@@ -642,19 +660,22 @@
           <mxGeometry height="18" width="204" x="13" y="37" as="geometry" />
         </mxCell>
         <mxCell id="ton_kho" parent="1" style="rounded=1;arcSize=13;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#42526a;strokeWidth=1.45;" value="" vertex="1">
-          <mxGeometry height="80" width="230" x="660" y="1110" as="geometry" />
+          <mxGeometry height="98" width="230" x="660" y="1110" as="geometry" />
         </mxCell>
         <mxCell id="ton_kho-head" parent="ton_kho" style="html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=17;fontColor=#235b49;fontStyle=1;fillColor=#e3f4ee;strokeColor=none;spacingLeft=8;" value="Tồn kho" vertex="1">
-          <mxGeometry height="25" width="220" x="5" y="5" as="geometry" />
+          <mxGeometry height="25" width="220" x="5" y="6.125" as="geometry" />
         </mxCell>
         <mxCell id="ton_kho-sep" parent="ton_kho" style="shape=line;html=1;strokeColor=#242424;strokeWidth=1;pointerEvents=0;" value="" vertex="1">
-          <mxGeometry height="1" width="222" x="4" y="32" as="geometry" />
+          <mxGeometry height="1.225" width="222" x="4" y="39.2" as="geometry" />
         </mxCell>
         <mxCell id="ton_kho-a0" parent="ton_kho" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=14;fontColor=#191919;" value="[Số lượng tồn]" vertex="1">
-          <mxGeometry height="18" width="204" x="13" y="37" as="geometry" />
+          <mxGeometry height="18" width="204" x="13" y="55" as="geometry" />
         </mxCell>
         <mxCell id="ton_kho-a1" parent="ton_kho" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=14;fontColor=#191919;" value="Mức cảnh báo" vertex="1">
-          <mxGeometry height="18" width="204" x="13" y="55" as="geometry" />
+          <mxGeometry height="18" width="204" x="13" y="73" as="geometry" />
+        </mxCell>
+        <mxCell id="FtvFoMrc4ar5gqW4KsNp-6" parent="ton_kho" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=14;fontColor=#191919;" value="&lt;i&gt;Theo cặp chi nhánh–sản phẩm&lt;/i&gt;" vertex="1">
+          <mxGeometry height="18" width="204" x="13" y="37" as="geometry" />
         </mxCell>
         <mxCell id="dong_san_pham" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#42526a;strokeWidth=1.45;" value="" vertex="1">
           <mxGeometry height="70" width="230" x="970" y="1110" as="geometry" />
@@ -697,7 +718,16 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="r14" edge="1" parent="1" source="spec_ct" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=none;endArrow=none;startFill=0;endFill=0;exitX=0;exitY=0.5;entryX=0.8260869565217391;entryY=0;exitPerimeter=0;entryPerimeter=0;fontFamily=Segoe UI;fontSize=13;fontColor=#233149;labelBackgroundColor=#ffffff;jumpStyle=arc;jumpSize=7;" target="dong_goi" value="">
-          <mxGeometry relative="1" x="0" as="geometry"><Array as="points"><mxPoint x="1475" y="1080" /><mxPoint x="1475" y="1062" /><mxPoint x="280" y="1062" /><mxPoint x="280" y="1097" /><mxPoint x="230" y="1097" /></Array></mxGeometry></mxCell>
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1475" y="1080" />
+              <mxPoint x="1475" y="1062" />
+              <mxPoint x="280" y="1062" />
+              <mxPoint x="280" y="1097" />
+              <mxPoint x="230" y="1097" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
         <mxCell id="ket_qua_pt" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#42526a;strokeWidth=1.45;" value="" vertex="1">
           <mxGeometry height="78" width="230" x="40" y="894" as="geometry" />
         </mxCell>
@@ -723,7 +753,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="scope-member" parent="1" style="html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=0;text=1;fillColor=none;strokeColor=none;fontFamily=Segoe UI;color=#233149;fontColor=#233149;fontSize=14;" value="&lt;b&gt;Gói và check-in&lt;/b&gt;&lt;br&gt;Dòng mua chọn đúng gói tại chi nhánh phát hành hóa đơn. Đăng ký phát sinh sau thanh toán hợp lệ. Mỗi lượt check-in thuộc một hội viên và ghi tại một cửa. Gói phải còn hiệu lực tại chi nhánh của cửa." vertex="1">
+        <mxCell id="scope-member" parent="1" style="html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=0;text=1;fillColor=none;strokeColor=none;fontFamily=Segoe UI;color=#233149;fontColor=#233149;fontSize=14;" value="&lt;b&gt;Gói và check-in&lt;/b&gt;&lt;br&gt;Dòng mua chọn đúng gói tại chi nhánh phát hành hóa đơn. Mỗi dòng mua gói có số lượng bằng 1. Đăng ký phát sinh sau thanh toán hợp lệ. Mỗi lượt check-in thuộc một hội viên và ghi tại một cửa. Gói phải còn hiệu lực tại chi nhánh của cửa." vertex="1">
           <mxGeometry height="96" width="565" x="45" y="1255" as="geometry" />
         </mxCell>
         <mxCell id="scope-pt" parent="1" style="html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=0;text=1;fillColor=none;strokeColor=none;fontFamily=Segoe UI;color=#233149;fontColor=#233149;fontSize=14;" value="&lt;b&gt;Lịch PT&lt;/b&gt;&lt;br&gt;Một khung có thể có nhiều lịch hẹn theo thời gian và tối đa một lịch đang đặt. Đăng ký, khung và nơi HLV công tác ngày hẹn phải cùng chi nhánh. Hội viên đứng tên chỉ đánh giá kết quả hoàn thành, có tham dự, tối đa một lần." vertex="1">
@@ -1162,7 +1192,14 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="r14" edge="1" parent="1" source="goi_chi_nhanh" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0;exitY=0.6057692307692307;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;" target="dong_goi" value="gói đã mua">
-          <mxGeometry relative="1" x="0.1" as="geometry"><Array as="points"><mxPoint x="710" y="613" /><mxPoint x="710" y="885" /></Array><mxPoint x="-50" y="0" as="offset" /></mxGeometry></mxCell>
+          <mxGeometry relative="1" x="0.1" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="613" />
+              <mxPoint x="710" y="885" />
+            </Array>
+            <mxPoint x="-50" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -1549,7 +1586,15 @@
           <mxGeometry height="27" width="1360" x="45" y="70" as="geometry" />
         </mxCell>
         <mxCell id="r0" edge="1" parent="1" source="hoi_vien" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0;exitY=0.88;exitPerimeter=0;entryX=0.7217391304347827;entryY=0;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;" target="hoa_don" value="mua">
-          <mxGeometry relative="1" x="0.25" as="geometry"><Array as="points"><mxPoint x="710" y="370" /><mxPoint x="710" y="465" /><mxPoint x="576" y="465" /></Array><mxPoint x="0" y="-11" as="offset" /></mxGeometry></mxCell>
+          <mxGeometry relative="1" x="0.25" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="370" />
+              <mxPoint x="710" y="465" />
+              <mxPoint x="576" y="465" />
+            </Array>
+            <mxPoint x="0" y="-11" as="offset" />
+          </mxGeometry>
+        </mxCell>
         <mxCell id="r1" edge="1" parent="1" source="chi_nhanh" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=1.0;exitY=0.86957;exitPerimeter=0;entryX=0.0;entryY=0.21053;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;" target="hoa_don" value="phát hành tại">
           <mxGeometry relative="1" x="-0.67647" as="geometry">
             <mxPoint y="-11" as="offset" />
@@ -1967,7 +2012,15 @@
           <mxGeometry height="18" width="204" x="13" y="73" as="geometry" />
         </mxCell>
         <mxCell id="r8" edge="1" parent="1" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;entryX=0;entryY=0.7142857142857143;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;exitX=0.5;exitY=1;exitPerimeter=0;" target="dong_goi" value="gói đã mua" source="iQb_ASPzG3cJyf43WQ-u-1">
-          <mxGeometry relative="1" x="-0.46" as="geometry"><Array as="points"><mxPoint x="155" y="1034" /><mxPoint x="400" y="1034" /><mxPoint x="400" y="1190" /></Array><mxPoint x="0" y="-11" as="offset" /></mxGeometry></mxCell>
+          <mxGeometry relative="1" x="-0.46" as="geometry">
+            <Array as="points">
+              <mxPoint x="155" y="1034" />
+              <mxPoint x="400" y="1034" />
+              <mxPoint x="400" y="1190" />
+            </Array>
+            <mxPoint x="0" y="-11" as="offset" />
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
@@ -1998,7 +2051,14 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="r3" value="phát hành tại" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0;exitY=0.782608695652174;exitPerimeter=0;entryX=1;entryY=0.3157894736842105;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;" edge="1" parent="1" source="chi_nhanh" target="hoa_don">
-          <mxGeometry relative="1" x="-0.5" as="geometry"><Array as="points"><mxPoint x="300" y="350" /><mxPoint x="300" y="910" /></Array><mxPoint x="0" y="-11" as="offset" /></mxGeometry></mxCell>
+          <mxGeometry relative="1" x="-0.5" as="geometry">
+            <Array as="points">
+              <mxPoint x="300" y="350" />
+              <mxPoint x="300" y="910" />
+            </Array>
+            <mxPoint x="0" y="-11" as="offset" />
+          </mxGeometry>
+        </mxCell>
         <mxCell id="r4" value="lập" style="html=1;rounded=0;strokeWidth=1.35;strokeColor=#43536b;startSize=9;endSize=9;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;exitX=0.0;exitY=0.88;exitPerimeter=0;entryX=0.82609;entryY=0.0;entryPerimeter=0;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontSize=14;fontColor=#233149;jumpStyle=arc;jumpSize=7;" edge="1" parent="1" source="nhan_vien" target="hoa_don">
           <mxGeometry relative="1" as="geometry" x="-0.11538">
             <Array as="points">
