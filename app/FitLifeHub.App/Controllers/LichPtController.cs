@@ -28,11 +28,23 @@ public class LichPtController(ISqlDb db) : Controller
                 p.Ngay("@ngay", ngay ?? DateOnly.FromDateTime(DateTime.Today));
             });
         ViewBag.Goi = string.IsNullOrWhiteSpace(maHv) ? new DataTable() : await db.QueryAsync("""
-            SELECT d.ma_dk, d.ma_cn, g.ten_goi, d.so_buoi_pt_con_lai, d.ngay_het_han
+            SELECT d.ma_dk, d.ma_cn, g.ten_goi, d.so_buoi_pt_con_lai,
+                   so_lich_dang_giu = giu.so_lich, so_buoi_co_the_dat = d.so_buoi_pt_con_lai - giu.so_lich,
+                   d.ngay_het_han
             FROM dbo.dang_ky_goi d JOIN dbo.goi_dich_vu g ON g.ma_goi=d.ma_goi
+            CROSS APPLY (SELECT so_lich=COUNT(*) FROM dbo.lich_hen_pt l
+                         WHERE l.ma_dk=d.ma_dk AND l.trang_thai='da_dat') giu
             WHERE d.ma_hv=@hv AND d.trang_thai='con_hieu_luc' AND g.loai='pt_1_1'
+              AND (@cn IS NULL OR d.ma_cn=@cn)
+              AND @ngay BETWEEN d.ngay_bat_dau AND d.ngay_het_han
+              AND d.so_buoi_pt_con_lai > giu.so_lich
             ORDER BY d.ngay_het_han DESC
-            """, p => p.Ma("@hv", maHv));
+            """, p =>
+            {
+                p.Ma("@hv", maHv);
+                p.Ma("@cn", maCn);
+                p.Ngay("@ngay", ngay ?? DateOnly.FromDateTime(DateTime.Today));
+            });
         ViewBag.Lich = string.IsNullOrWhiteSpace(maHv) ? new DataTable() : await db.QueryAsync("""
             SELECT TOP(100) l.ma_lich, l.ma_nv, l.ma_cn, l.ngay_hen, l.gio_bat_dau, l.trang_thai, g.diem
             FROM dbo.lich_hen_pt l JOIN dbo.dang_ky_goi d ON d.ma_dk=l.ma_dk
@@ -116,9 +128,13 @@ public class LichPtController(ISqlDb db) : Controller
             await db.QueryAsync(proc, bind, isProc: true);
             TempData["Ok"] = message;
         }
-        catch (SqlException ex) when (ex.Number is >= 51200 and <= 51219)
+        catch (SqlException ex) when (ex.Number is >= 51200 and <= 51224)
         {
             TempData["Err"] = ex.Message;
+        }
+        catch (SqlException ex) when (ex.Number is 2601 or 2627)
+        {
+            TempData["Err"] = "Khung giờ hoặc đánh giá vừa được người khác ghi. Hãy tải lại trang.";
         }
         return RedirectToAction(nameof(Index), new { maCn, ngay, maHv });
     }

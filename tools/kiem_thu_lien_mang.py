@@ -142,6 +142,20 @@ def test(connect):
             next_day += timedelta(days=1)
         slot_1, = query(db, "EXEC dbo.sp_tao_khung_pt ?,'CN01',?,'10:00',1", nv_1, next_day)
         slot_2, = query(db, "EXEC dbo.sp_tao_khung_pt ?,'CN02',?,'10:00',1", nv_2, next_day)
+        reject(51222, lambda: query(db,
+            "INSERT dbo.khung_pt(ma_nv,ma_cn,ngay,gio_bat_dau) VALUES (?,'CN01',?,'23:00')",
+            nv_1, next_day))
+        balance, = query(db, "SELECT so_buoi_pt_con_lai FROM dbo.dang_ky_goi WHERE ma_dk=?", dk_a)
+        query(db, "UPDATE dbo.dang_ky_goi SET so_buoi_pt_con_lai=0 WHERE ma_dk=?", dk_a)
+        try:
+            reject(51223, lambda: query(db, """
+                INSERT dbo.lich_hen_pt(ma_lich,ma_dk,ma_cn,ma_nv,ngay_hen,gio_bat_dau,
+                                       trang_thai,ma_khung)
+                SELECT ?,?,ma_cn,ma_nv,ngay,gio_bat_dau,'da_dat',ma_khung
+                FROM dbo.khung_pt WHERE ma_khung=?
+                """, key("LH"), dk_a, slot_1))
+        finally:
+            query(db, "UPDATE dbo.dang_ky_goi SET so_buoi_pt_con_lai=? WHERE ma_dk=?", balance, dk_a)
         book = "EXEC dbo.sp_dat_lich_pt ?,?,?,?"
         reject(51209, lambda: query(db, book, key("LH"), hv_a, dk_a, slot_2))
         members, packages, appointments = (hv_a, hv_b), (dk_a, dk_b), (key("LH"), key("LH"))
@@ -149,7 +163,15 @@ def test(connect):
         assert results.count(None) == 1 and any(error_number(x, 51210) for x in results if x), results
         won = results.index(None)
         lost = 1 - won
+        reject(51224, lambda: query(db,
+            "UPDATE dbo.khung_pt SET dang_mo=0 WHERE ma_khung=?", slot_1))
         query(db, "EXEC dbo.sp_huy_lich_pt ?,?", appointments[won], members[won])
+        reject(51220, lambda: query(db, """
+            INSERT dbo.lich_hen_pt(ma_lich,ma_dk,ma_cn,ma_nv,ngay_hen,gio_bat_dau,
+                                   trang_thai,ma_khung,ma_le_tan_dat)
+            SELECT ?,?,ma_cn,ma_nv,ngay,gio_bat_dau,'da_dat',ma_khung,?
+            FROM dbo.khung_pt WHERE ma_khung=?
+            """, key("LH"), dk_a, nv_1, slot_1))
         query(db, book, appointments[lost], members[lost], packages[lost], slot_1)
         query(db, "EXEC dbo.sp_bao_luu_goi ?,0", packages[lost])
         assert query(db, "SELECT trang_thai FROM dbo.lich_hen_pt WHERE ma_lich=?", appointments[lost])[0] == "hoi_vien_huy"
@@ -187,6 +209,9 @@ def test(connect):
         reject(51218, lambda: query(db, review, key("DG"), past_booking, hv_b))
         query(db, review, key("DG"), past_booking, hv_a)
         reject(51219, lambda: query(db, review, key("DG"), past_booking, hv_a))
+        result_id, = query(db, "SELECT ma_buoi_day FROM dbo.buoi_day_pt WHERE ma_lich=?", past_booking)
+        reject(51221, lambda: query(db,
+            "UPDATE dbo.danh_gia_hlv SET ma_hv=? WHERE ma_buoi_day=?", hv_b, result_id))
         reject(51111, lambda: query(db, "EXEC dbo.sp_huy_hoa_don ?,N'Kiểm hoàn gói đã dùng'", hd_a2))
         print("ĐẠT M2/M3 · Kết quả trừ một buổi, đánh giá đúng hội viên, gói đã dùng không được hoàn")
 

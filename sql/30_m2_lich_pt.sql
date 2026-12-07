@@ -43,7 +43,6 @@ BEGIN
     ) THROW 51200,N'Lịch PT phải dùng gói PT 1-1 cùng chi nhánh của khung.',1;
 END;
 GO
-
 CREATE OR ALTER PROCEDURE dbo.sp_tao_khung_pt
     @ma_nv VARCHAR(20),@ma_cn VARCHAR(20),@ngay DATE,@gio TIME(0),@mo BIT=1
 AS
@@ -174,28 +173,6 @@ BEGIN
     VALUES(@ma_buoi,@ma_lich,@ma_nv,@cn,@bat_dau,@ket_thuc,@ket_qua,1);
     UPDATE dbo.lich_hen_pt SET trang_thai=CASE WHEN @ket_qua='hoan_thanh' THEN 'da_hoan_thanh' ELSE 'vang_mat' END,
         nguoi_cap_nhat=@ma_nv WHERE ma_lich=@ma_lich;
-    COMMIT TRANSACTION;
-END;
-GO
-
-CREATE OR ALTER PROCEDURE dbo.sp_danh_gia_pt
-    @id VARCHAR(20),@ma_lich VARCHAR(20),@ma_hv VARCHAR(20),@diem TINYINT,@nhan_xet NVARCHAR(500)=NULL
-AS
-BEGIN
-    SET NOCOUNT ON;
-    SET XACT_ABORT ON;
-    IF @diem IS NULL OR @diem NOT BETWEEN 1 AND 5 THROW 51217,N'Điểm phải từ 1 đến 5.',1;
-    BEGIN TRANSACTION;
-    DECLARE @bd VARCHAR(20);
-    SELECT @bd=b.ma_buoi_day
-    FROM dbo.buoi_day_pt b WITH (UPDLOCK,ROWLOCK) JOIN dbo.lich_hen_pt l ON l.ma_lich=b.ma_lich
-    JOIN dbo.dang_ky_goi d ON d.ma_dk=l.ma_dk
-    WHERE l.ma_lich=@ma_lich AND d.ma_hv=@ma_hv AND l.trang_thai='da_hoan_thanh' AND b.ket_qua='hoan_thanh';
-    IF @bd IS NULL THROW 51218,N'Chỉ hội viên của lần hẹn đã hoàn thành và có tham dự được đánh giá.',1;
-    IF EXISTS(SELECT 1 FROM dbo.danh_gia_hlv WHERE ma_buoi_day=@bd)
-        THROW 51219,N'Lần hẹn đã được đánh giá.',1;
-    INSERT dbo.danh_gia_hlv(ma_danh_gia,ma_buoi_day,diem,nhan_xet,thoi_gian_danh_gia)
-    VALUES(@id,@bd,@diem,@nhan_xet,SYSDATETIME());
     COMMIT TRANSACTION;
 END;
 GO
