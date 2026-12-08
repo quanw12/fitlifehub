@@ -108,6 +108,10 @@ BEGIN
         IF EXISTS (SELECT 1 FROM dbo.lich_hen_pt WHERE ma_nv = @ma_nv AND ma_cn = @cn_cu AND trang_thai = 'da_dat' AND ngay_hen >= @ngay)
             THROW 50505, N'RB-Q19: HLV còn lịch PT đã đặt từ ngày hiệu lực ở chi nhánh cũ.', 1;
 
+        /* Khung chưa có lịch ở chi nhánh cũ không còn được mở sau ngày điều chuyển. */
+        UPDATE dbo.khung_pt SET dang_mo = 0
+        WHERE ma_nv = @ma_nv AND ma_cn = @cn_cu AND ngay >= @ngay AND dang_mo = 1;
+
         UPDATE dbo.lich_su_cong_tac SET den_ngay = @ngay WHERE ma_ls = @ls;
         INSERT dbo.lich_su_cong_tac(ma_ls, ma_nv, ma_cn, tu_ngay, den_ngay, chuc_vu, loai_thay_doi, ghi_chu)
         VALUES (@ma_ls_moi, @ma_nv, @ma_cn_moi, @ngay, NULL, @cv, 'dieu_chuyen', @ghi_chu);
@@ -131,6 +135,8 @@ BEGIN
         SELECT @x = ma_nv FROM dbo.hlv WITH (UPDLOCK, ROWLOCK) WHERE ma_nv = @ma_nv;
         IF EXISTS (SELECT 1 FROM dbo.lich_hen_pt WHERE ma_nv = @ma_nv AND trang_thai = 'da_dat' AND ngay_hen >= @ngay)
             THROW 50505, N'RB-Q19: HLV còn lịch PT đã đặt từ ngày nghỉ việc.', 1;
+        UPDATE dbo.khung_pt SET dang_mo = 0
+        WHERE ma_nv = @ma_nv AND ngay >= @ngay AND dang_mo = 1;
         UPDATE dbo.lich_su_cong_tac SET den_ngay = @ngay WHERE ma_nv = @ma_nv AND den_ngay IS NULL;
         IF @@ROWCOUNT = 0 THROW 50502, N'Nhân viên không có giai đoạn công tác đang mở.', 1;
         UPDATE dbo.nhan_vien SET trang_thai = 'nghi_viec', ma_cn_hien_tai = NULL WHERE ma_nv = @ma_nv;

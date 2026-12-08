@@ -13,7 +13,7 @@ $scripts = @(
     '03_sinh_nhat_ky_ton_kho.sql', '04_doi_tuong_nhan_su_kho.sql',
     '10_m1_hoi_vien.sql', '11_vd1_phan_vung.sql', '13_du_lieu_check_in.sql', '14_vd3_lap_day.sql',
     '20_m3_hoa_don.sql', '21_vd3_phan_vung_hoa_don.sql', '22_du_lieu_m3.sql', '24_gia_goi_chi_nhanh.sql',
-    '30_m2_lich_pt.sql', '32_du_lieu_danh_gia.sql', '06_VD5_ap_giai_phap.sql'
+    '30_m2_lich_pt.sql', '31_m2_toan_ven.sql', '32_du_lieu_danh_gia.sql', '06_VD5_ap_giai_phap.sql'
 )
 if ($ChiKiemTra) {
     $scripts = @('12_kiem_thu_m1.sql','23_kiem_thu_m3.sql','07_kiem_thu_nghiep_vu.sql','99_kiem_tra_toan_ven.sql')
