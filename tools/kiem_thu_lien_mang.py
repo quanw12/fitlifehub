@@ -113,6 +113,13 @@ def test(connect):
         hd_a, a_total = invoice(hv_a, product=True)
         hd_a2, a2_total = invoice(hv_a)
         hd_b, b_total = invoice(hv_b)
+        sold, moved = query(db, """
+            SELECT (SELECT COALESCE(SUM(so_luong),0) FROM dbo.chi_tiet_hoa_don
+                    WHERE ma_hd=? AND loai_dong='san_pham'),
+                   (SELECT COALESCE(SUM(so_luong_thay_doi),0) FROM dbo.nhat_ky_ton_kho
+                    WHERE ma_hd=? AND loai_gd='xuat_ban')
+            """, hd_a, hd_a)
+        assert sold == -moved, (sold, moved)
         pay = "EXEC dbo.sp_thanh_toan ?,?,?,'tien_mat'"
         reject(51109, lambda: query(db, pay, hd_a, key("TT"), int(a_total + 1)))
         results = simultaneous(connect, (pay, hd_a, key("TT"), a_total), (pay, hd_a2, key("TT"), a2_total))
@@ -218,6 +225,11 @@ def test(connect):
         query(db, "EXEC dbo.sp_huy_hoa_don ?,N'Kiểm hoàn hóa đơn hỗn hợp'", hd_a)
         query(db, "EXEC dbo.sp_huy_hoa_don ?,N'Kiểm hoàn lặp'", hd_a)
         assert query(db, "SELECT so_luong FROM dbo.ton_kho WHERE ma_cn='CN01' AND ma_sp='SP001'")[0] == stock
+        refunded, = query(db, """
+            SELECT COALESCE(SUM(so_luong_thay_doi),0) FROM dbo.nhat_ky_ton_kho
+            WHERE ma_hd=? AND loai_gd IN ('xuat_ban','hoan_huy')
+            """, hd_a)
+        assert refunded == 0, refunded
         assert query(db, "SELECT tong_chi_tieu_12t FROM dbo.loyalty_hoi_vien WHERE ma_hv=?", hv_a)[0] == a2_total
         print("ĐẠT M3/M4 · Hủy toàn bộ hóa đơn hỗn hợp hoàn kho và điểm đúng một lần")
 

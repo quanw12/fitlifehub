@@ -54,7 +54,7 @@ SELECT 'LHTEST1','DK-M4-1',ma_cn,ma_nv,ngay,gio_bat_dau,'da_hoan_thanh',ma_khung
 FROM dbo.khung_pt WHERE ma_nv='NVTEST' AND ngay='2026-06-10'
 UNION ALL
 SELECT 'LHTEST2','DK-M4-2',ma_cn,ma_nv,ngay,gio_bat_dau,'vang_mat',ma_khung
-FROM dbo.khung_pt WHERE ma_nv='NVTEST' AND ngay='2026-06-20';
+FROM dbo.khung_pt WHERE ma_nv='NVTEST' AND ngay='2026-06-20' AND gio_bat_dau='10:00';
 INSERT dbo.buoi_day_pt(ma_buoi_day, ma_lich, ma_nv, ma_cn, thoi_gian_bd_thuc_te, thoi_gian_kt_thuc_te, ket_qua) VALUES
 ('BDTEST1','LHTEST1','NVTEST','CN01','2026-06-10 10:00','2026-06-10 11:00','hoan_thanh'),
 ('BDTEST2','LHTEST2','NVTEST','CN05','2026-06-20 10:00','2026-06-20 11:00','vang_mat');

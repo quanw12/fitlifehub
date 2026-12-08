@@ -34,6 +34,21 @@ UNION ALL SELECT N'RB-Q08 phiếu điều chuyển không đối xứng', COUNT(
 UNION ALL SELECT N'RB-Q17 dòng xuất lệch hóa đơn', COUNT(*)
     FROM dbo.nhat_ky_ton_kho n JOIN dbo.hoa_don h ON h.ma_hd = n.ma_hd
     WHERE n.loai_gd IN ('xuat_ban','hoan_huy') AND (n.ma_cn <> h.ma_cn OR n.ma_nv IS NULL OR n.ma_nv <> h.ma_nv)
+UNION ALL SELECT N'RB-Q17 số lượng xuất lệch dòng bán', COUNT(*)
+    FROM (SELECT ma_hd,ma_sp,sl=SUM(CONVERT(BIGINT,so_luong)) FROM dbo.chi_tiet_hoa_don
+          WHERE loai_dong='san_pham' GROUP BY ma_hd,ma_sp) c
+    FULL JOIN (SELECT ma_hd,ma_sp,sl=-SUM(CONVERT(BIGINT,so_luong_thay_doi)) FROM dbo.nhat_ky_ton_kho
+               WHERE loai_gd='xuat_ban' GROUP BY ma_hd,ma_sp) n
+      ON n.ma_hd=c.ma_hd AND n.ma_sp=c.ma_sp
+    WHERE ISNULL(c.sl,0)<>ISNULL(n.sl,0)
+UNION ALL SELECT N'RB-Q17 số lượng hoàn lệch hóa đơn hủy', COUNT(*)
+    FROM (SELECT c.ma_hd,c.ma_sp,sl=CASE WHEN h.trang_thai='da_huy' THEN SUM(CONVERT(BIGINT,c.so_luong)) ELSE CONVERT(BIGINT,0) END
+          FROM dbo.chi_tiet_hoa_don c JOIN dbo.hoa_don h ON h.ma_hd=c.ma_hd
+          WHERE c.loai_dong='san_pham' GROUP BY c.ma_hd,c.ma_sp,h.trang_thai) c
+    FULL JOIN (SELECT ma_hd,ma_sp,sl=SUM(CONVERT(BIGINT,so_luong_thay_doi)) FROM dbo.nhat_ky_ton_kho
+               WHERE loai_gd='hoan_huy' GROUP BY ma_hd,ma_sp) n
+      ON n.ma_hd=c.ma_hd AND n.ma_sp=c.ma_sp
+    WHERE ISNULL(c.sl,0)<>ISNULL(n.sl,0)
 UNION ALL SELECT N'HD-RB09 NV lập hóa đơn sai chi nhánh', COUNT(*)
     FROM dbo.hoa_don h WHERE NOT EXISTS (SELECT 1 FROM dbo.lich_su_cong_tac l
       WHERE l.ma_nv = h.ma_nv AND l.ma_cn = h.ma_cn AND l.tu_ngay <= h.ngay_lap AND (l.den_ngay IS NULL OR h.ngay_lap < l.den_ngay))
