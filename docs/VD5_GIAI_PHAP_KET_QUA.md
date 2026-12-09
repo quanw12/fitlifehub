@@ -85,7 +85,7 @@ Tỷ lệ sai phụ thuộc số lượt điều chuyển trong dữ liệu mô 
 
 ## 5. Kiểm thử nghiệp vụ
 
-`sql/07_kiem_thu_nghiep_vu.sql` hiện đạt 21/21 ca, gồm kịch bản ở mục 2.4.6 báo cáo GĐ1. Buổi ngày 10 tính cho chi nhánh cũ, buổi ngày 20 tính cho chi nhánh mới. Điều chuyển bị từ chối khi còn lịch PT `da_dat` và giai đoạn cũ giữ nguyên. Bộ ca hiện tại còn kiểm khóa ngoại ghép của nhật ký, phiếu điều chuyển, kiểm kê và chứng từ xuất bán.
+`sql/07_kiem_thu_nghiep_vu.sql` hiện đạt 24/24 ca, gồm kịch bản ở mục 2.4.6 báo cáo GĐ1. Buổi ngày 10 tính cho chi nhánh cũ, buổi ngày 20 tính cho chi nhánh mới. Điều chuyển bị từ chối khi còn lịch PT `da_dat` và giai đoạn cũ giữ nguyên. Bộ ca hiện tại còn kiểm khóa ngoại ghép của nhật ký, phiếu điều chuyển, kiểm kê và chứng từ xuất bán.
 
 `tools/test_ban_dong_thoi.sh` (K8, hai quầy cùng bán món cuối) đạt 10/10 vòng: đúng một phiên thành công, tồn về 0, một dòng nhật ký.
 
