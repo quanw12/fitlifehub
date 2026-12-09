@@ -1,6 +1,6 @@
 # Lược đồ logic tích hợp
 
-Các khóa và ràng buộc có thể kiểm lại trong DDL. FK chỉ xuất hiện ở mức logic.
+Các khóa và ràng buộc có thể kiểm lại trong DDL. DDL khai báo 46 FK trên 27 bảng dbo. Riêng tham chiếu logic dong_goi → goi_chi_nhanh không có FK trực tiếp: sp_tao_hoa_don kiểm khi lập dòng và CSDL chặn ở bước kích hoạt (HV_FK_dk_goi_cn, trg_dang_ky_dung_chung_tu). Các quy tắc khác không biểu diễn được bằng FK được thi hành bằng trigger hoặc stored procedure như ghi ở từng dòng.
 
 | Quan hệ | Khóa và ràng buộc |
 |---|---|

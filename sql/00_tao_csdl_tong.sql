@@ -1,6 +1,6 @@
 ﻿/* =====================================================================
    FitLife Hub - CSC12002 - Nhóm ADB.24C03.09 (Clean4rchitecture)
-   00_tao_csdl_tong.sql: tạo CSDL và 25 bảng theo Chương 4 báo cáo GĐ1.
+   00_tao_csdl_tong.sql: tạo CSDL nền với 25 bảng dbo theo GĐ1; sql/10 thêm goi_chi_nhanh và sql/30 thêm khung_pt, bản tích hợp có 27 bảng dbo.
 
    Đây là trạng thái NỀN (TRƯỚC tối ưu): chỉ có PK, UNIQUE, FK, CHECK của
    mức logic. Chỉ mục giải pháp, partition, trigger, thủ tục nằm ở script

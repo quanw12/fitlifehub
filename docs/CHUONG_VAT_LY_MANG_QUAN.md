@@ -12,7 +12,7 @@ Người thực hiện: Nguyễn Kiều Anh Quân. Phần này để ghép vào 
 | `nhan_vien` | 300 | 50 HLV, 12 quản lý, 72 lễ tân, 166 bán hàng |
 | `ton_kho` | 720 | 60 sản phẩm × 12 chi nhánh |
 
-Dữ liệu sinh bằng T-SQL với hàm `seed.rng`, nên mọi lần chạy cho cùng kết quả. Khóa ngoại và 12 nhóm quy tắc được kiểm tra bằng `sql/99_kiem_tra_toan_ven.sql`, kết quả 0 lỗi.
+Dữ liệu sinh bằng T-SQL với hàm `seed.rng`, nên mọi lần chạy cho cùng kết quả. Khóa ngoại và các quy tắc, 12 phép kiểm tại thời điểm đo M4 ngày 30/11 (bản tích hợp có 23 phép) được kiểm tra bằng `sql/99_kiem_tra_toan_ven.sql`, kết quả 0 lỗi.
 
 ## 2. Phân tích tần suất và giải pháp
 

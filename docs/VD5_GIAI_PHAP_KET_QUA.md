@@ -89,4 +89,4 @@ Tỷ lệ sai phụ thuộc số lượt điều chuyển trong dữ liệu mô 
 
 `tools/test_ban_dong_thoi.sh` (K8, hai quầy cùng bán món cuối) đạt 10/10 vòng: đúng một phiên thành công, tồn về 0, một dòng nhật ký.
 
-`sql/99_kiem_tra_toan_ven.sql`: toàn bộ 12 nhóm kiểm tra có 0 lỗi.
+`sql/99_kiem_tra_toan_ven.sql`: lúc đo M4 (30/11) toàn bộ 12 phép kiểm có 0 lỗi; bản tích hợp có 23 phép kiểm, đều trả 0 lỗi.
