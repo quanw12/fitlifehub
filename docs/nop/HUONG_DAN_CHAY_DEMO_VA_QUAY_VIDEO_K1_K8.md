@@ -36,16 +36,11 @@ dotnet run --project app/FitLifeHub.App --urls http://127.0.0.1:5199
 
 Mở trình duyệt tại **`http://127.0.0.1:5199`** (đặt zoom `100%`, độ phân giải cửa sổ `1440×900` hoặc Full HD `1920×1080` để chữ trên ảnh chụp vào Word/Slide rõ nét nhất).
 
-> **Mẹo tiết kiệm thời gian:** Nếu muốn máy **tự động bấm toàn bộ K1–K8 và xuất sẵn đủ 12 tấm ảnh PNG** vào thư mục `anh_demo_k1_k8/`, mở thêm 1 cửa sổ PowerShell thứ hai (trong khi Web App đang chạy ở cửa sổ 1) và chạy:
-> ```powershell
-> pip install pyodbc playwright
-> playwright install chromium
-> python chup_demo_k1_k8.py --database FitLifeHub_Demo --url http://127.0.0.1:5199
-> ```
+> **Bộ minh chứng đã chụp sẵn:** Toàn bộ 17 ảnh giao diện & kết quả chạy đồng thời K1–K8 đã được lưu tại `docs/nop/anh_demo_k1_k8/`, kèm video ghi màn hình phiên trình duyệt thực tế tại `docs/nop/FitLifeHub_Demo_K1_K8_AutoRecording.mp4`.
 
 ---
 
-## 2. Thao tác Từng Bước & Danh sách 12 Ảnh Chụp Minh chứng (K1 – K8)
+## 2. Thao tác Từng Bước & Danh sách Ảnh Minh chứng thực tế (`docs/nop/anh_demo_k1_k8/`)
 
 Giả sử câu lệnh `sqlcmd` ở bước 1 trả ra:
 - Mã Lễ tân `CN01`: `<MA_LE_TAN>` (ví dụ `NV0063`)
@@ -75,19 +70,19 @@ Giả sử câu lệnh `sqlcmd` ở bước 1 trả ra:
 5. Quay lại **Hội viên và cổng** (`/HoiVien`), nhập `<MA_HV>` bấm **Tra cứu** để thấy gói `GOI06` (`con_hieu_luc`, `12` buổi PT tại `CN01`), ghi lại `<MA_DK>`.
 6. Ở mục **Quét tại cửa**:
    - Chọn cửa `Cổng QR FitLife Thủ Đức` (`QR-CN02`) → bấm **Ghi lượt vào**: báo kết quả **`tu_choi`** (do gói mua ở `CN01`, vẫn lưu log kiểm toán) → **Chụp ảnh `K2_05_CheckInSaiChiNhanh.png`**.
-   - Chờ 2 giây, đổi sang `Cổng QR FitLife Quận 1` (`QR-CN01`) → bấm **Ghi lượt vào**: báo kết quả **`hop_le`**. Bấm tiếp **Ghi lượt ra** tại `QR-CN01` để đóng lượt → **Chụp ảnh `K2_06_CheckInHopLeCN01.png`**.
+   - Chờ 2 giây, đổi sang `Cổng QR FitLife Quận 1` (`QR-CN01`) → bấm **Ghi lượt vào**: báo kết quả **`hop_le`** (`K2_06a_CheckInVaoCN01.png`). Bấm tiếp **Ghi lượt ra** tại `QR-CN01` để đóng lượt (`K2_06_CheckInHopLeCN01.png`).
 
 ### K3 · Mở khung PT, đặt lịch đồng thời chống Overbooking & hủy mở lại slot
 7. Vào menu **Lịch PT** (`/LichPt`):
    - Ở mục **Mở hoặc khóa khung của HLV**: Mã HLV `<MA_HLV>`, Chi nhánh `CN01`, Ngày: *chọn ngày mai*, Giờ bắt đầu: `10:00` → bấm **Mở khung**.
    - Trên thanh **Tra cứu** đầu trang: chọn `CN01`, Ngày hẹn = *ngày mai*, Mã hội viên `<MA_HV>` → bấm **Tra cứu**: thấy `<MA_KHUNG>` xuất hiện ở bảng **Khung còn trống** và `<MA_DK>` xuất hiện ở bảng **Gói PT của hội viên** → **Chụp ảnh `K3_07_KhungTrongVaGoiKhaDung.png`**.
 8. Ở mục **Đặt lịch**: nhập `<MA_HV>`, `<MA_DK>`, `<MA_KHUNG>`, Mã lễ tân `<MA_LE_TAN>` → bấm **Đặt lịch** (báo `Đã đặt lịch.`).
-   - *(Lưu ý nhỏ trên UI: sau khi bấm POST, chọn lại `CN01` + ngày mai + `<MA_HV>` rồi bấm **Tra cứu** để thấy khung `10:00` đã biến mất khỏi bảng Khung còn trống và `so_lich_dang_giu = 1`!)*.
+   - *(Lưu ý nhỏ trên UI: sau khi bấm POST, chọn lại `CN01` + ngày mai + `<MA_HV>` rồi bấm **Tra cứu** để thấy khung `10:00` đã biến mất khỏi bảng Khung còn trống và `so_lich_dang_giu = 1` → ảnh **`K3_08_DatLichThanhCong.png`**)*.
    - Mở PowerShell chạy kiểm chứng 2 phiên tranh cùng 1 khung đồng thời:
      ```powershell
      python tools/kiem_thu_lien_mang.py --database FitLifeHub_Demo
      ```
-     Chụp cửa sổ kết quả dòng `ĐẠT M2 · Sai chi nhánh bị chặn, đặt đồng thời chỉ một người thắng, hủy giải phóng khung` → **Chụp ảnh `K3_08_ChongTrungLichDongThoi.png`**.
+     Chụp cửa sổ kết quả dòng `ĐẠT M2 · Sai chi nhánh bị chặn, đặt đồng thời chỉ một người thắng, hủy giải phóng khung` → **Ảnh `K3_K8_Terminal_Concurrency.png`**.
 
 ### K4 · Ghi nhận kết quả buổi PT & Đánh giá 1–5 sao đúng hội viên
 9. Để không phải chờ tới ngày mai mới ghi được kết quả trên UI, tạo nhanh 1 lịch hẹn lúc `08:00` sáng nay (hoặc hôm qua) cho `<MA_HV>` bằng 1 lệnh `sqlcmd` ngắn:
@@ -110,14 +105,14 @@ Giả sử câu lệnh `sqlcmd` ở bước 1 trả ra:
     *(Có thể mở song song `/HoaDon/BaoCao` chọn `CN01`, ngày `2026-10-15` để thấy tổng doanh thu tháng 10 đọc tức thì < 1 ms từ `doanh_thu_ngay`)*.
 
 ### K7 · Điều chuyển HLV & Tính hoa hồng theo lịch sử công tác (VĐ5)
-12. Vào menu **Điều chuyển** (`/NhanSu/LichSu?maNv=<MA_HLV_DC>`) để thấy các giai đoạn `[tu_ngay, den_ngay)` không chồng nhau, sau đó mở **Dashboard (M4)** (`/Dashboard?thang=2026-06-01`) để thấy bảng **Hoa hồng PT theo chi nhánh công tác tại ngày dạy** (tách riêng số buổi của cùng 1 HLV ở 2 chi nhánh trước và sau điều chuyển) cùng bảng **Đối soát buổi dạy lệch chi nhánh** → **Chụp ảnh `K7_11_DashboardHoaHongVD5.png`**.
+12. Vào menu **Điều chuyển** (`/NhanSu/LichSu?maNv=<MA_HLV_DC>`) để thấy các giai đoạn `[tu_ngay, den_ngay)` không chồng nhau (`K7_11b_LichSuDieuChuyen.png`), sau đó mở **Dashboard (M4)** (`/Dashboard?thang=2026-06-01`) để thấy bảng **Hoa hồng PT theo chi nhánh công tác tại ngày dạy** (tách riêng số buổi của cùng 1 HLV ở 2 chi nhánh trước và sau điều chuyển) cùng bảng **Đối soát buổi dạy lệch chi nhánh** → **Ảnh `K7_11_DashboardHoaHongVD5.png`**.
 
 ### K8 · Bán lẻ đồng thời món hàng cuối cùng & Hoàn hủy nguyên tử
 13. Mở **Git Bash** tại thư mục repo và chạy kịch bản 2 quầy cùng bán sản phẩm tồn kho cuối cùng (10 vòng lặp):
     ```bash
     FITLIFE_DB=FitLifeHub_Demo bash tools/test_ban_dong_thoi.sh
     ```
-    Màn hình in `10/10 vòng` đúng 1 quầy thành công, tồn kho = `0`, không âm kho (kết hợp vào `/TonKho?maCn=CN01` và `/TonKho/TheKho`) → **Chụp ảnh `K8_12_BanDongThoi.png`**.
+    Màn hình in `10/10 vòng` đúng 1 quầy thành công, tồn kho = `0`, không âm kho (`K3_K8_Terminal_Concurrency.png`), kết hợp kiểm tra số lượng tồn kho & cảnh báo nhập hàng tại `/TonKho?maCn=CN01` → **Ảnh `K8_12_TonKhoCN01.png`**.
 
 ---
 
