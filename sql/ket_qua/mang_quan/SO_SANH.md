@@ -1,3 +1,5 @@
+> Bảng dưới là lần đo trước; lần đo lại ngày 30/11 dùng trong báo cáo M4 và Bảng 18 là QM03 30→2, QM04 38→9, QM07B 71→48, QM08 59→37 ms.
+
 | Mã | Tần suất | Truy vấn | TRƯỚC ms | SAU ms | TRƯỚC reads | SAU reads | Giảm reads |
 |---|---|---|---:|---:|---:|---:|---:|
 | QM01 | Cao, 400-800 lần/ngày (QT-F09) | Xem tồn kho của một chi nhánh | 3 | 2 | 8 | 5 | 37.5% |

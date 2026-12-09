@@ -53,6 +53,8 @@ Tỷ lệ sai phụ thuộc số lượt điều chuyển trong dữ liệu mô 
 
 Điều kiện: SQL Server 2025 Express, RAM 8 GB (lúc đo còn trống dưới 1 GB). Mỗi truy vấn đo 5 lần, cold cache, lấy trung vị thời gian. `buoi_day_pt` 84.284 dòng, `nhat_ky_ton_kho` 77.626 dòng, `lich_su_cong_tac` 532 dòng. Số liệu gốc ở `sql/ket_qua/mang_quan/`, plan mở bằng SSMS ở thư mục `plan/`.
 
+> Bảng dưới là lần đo trước; lần đo lại ngày 30/11 dùng trong báo cáo M4 và Bảng 18 là QM03 30→2, QM04 38→9, QM07B 71→48, QM08 59→37 ms.
+
 | Mã | Truy vấn | TRƯỚC ms | SAU ms | TRƯỚC reads | SAU reads | Giảm reads |
 |---|---|---:|---:|---:|---:|---:|
 | QM01 | Tồn kho một chi nhánh | 3 | 2 | 8 | 5 | 37,5% |
@@ -89,4 +91,4 @@ Tỷ lệ sai phụ thuộc số lượt điều chuyển trong dữ liệu mô 
 
 `tools/test_ban_dong_thoi.sh` (K8, hai quầy cùng bán món cuối) đạt 10/10 vòng: đúng một phiên thành công, tồn về 0, một dòng nhật ký.
 
-`sql/99_kiem_tra_toan_ven.sql`: toàn bộ 12 nhóm kiểm tra có 0 lỗi.
+`sql/99_kiem_tra_toan_ven.sql`: lúc đo M4 (30/11) toàn bộ 12 phép kiểm có 0 lỗi; bản tích hợp có 23 phép kiểm, đều trả 0 lỗi.
