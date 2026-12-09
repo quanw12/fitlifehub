@@ -33,11 +33,13 @@ JOIN dbo.hang_thanh_vien t ON t.ma_hang = l.ma_hang
 GROUP BY t.ma_hang, t.ten_hang, t.nguong_chi_tieu_tu
 ORDER BY t.nguong_chi_tieu_tu;
 
-/* TK3. Top 10 gói dịch vụ có doanh thu cao nhất trong 6 tháng gần nhất (chỉ hóa đơn đã thanh toán). */
+/* TK3. Top 10 gói dịch vụ có doanh thu cao nhất trong 6 tháng gần nhất (chỉ hóa đơn đã thanh toán).
+   Doanh thu là phần đã phân bổ giảm giá (tvf_tien_dong_hoa_don), cùng cách tính với báo cáo doanh thu ngày. */
 SELECT TOP (10) g.ma_goi, g.ten_goi, g.loai,
-       SUM(ct.thanh_tien) AS doanh_thu, SUM(ct.so_luong) AS so_luot_ban
-FROM dbo.chi_tiet_hoa_don ct
-JOIN dbo.hoa_don hd ON hd.ma_hd = ct.ma_hd
+       SUM(t.tien) AS doanh_thu, SUM(ct.so_luong) AS so_luot_ban
+FROM dbo.hoa_don hd
+CROSS APPLY dbo.tvf_tien_dong_hoa_don(hd.ma_hd) t
+JOIN dbo.chi_tiet_hoa_don ct ON ct.ma_hd = hd.ma_hd AND ct.stt = t.stt
 JOIN dbo.goi_dich_vu g ON g.ma_goi = ct.ma_goi
 WHERE ct.loai_dong = 'goi'
   AND hd.trang_thai = 'da_thanh_toan'
@@ -46,13 +48,20 @@ WHERE ct.loai_dong = 'goi'
 GROUP BY g.ma_goi, g.ten_goi, g.loai
 ORDER BY doanh_thu DESC;
 
-/* TK4. So sánh doanh thu của 12 chi nhánh trong tháng 10/2026, đọc từ bảng tổng hợp doanh_thu_ngay. */
+/* TK4. So sánh doanh thu của 12 chi nhánh trong tháng 10/2026. Doanh thu đọc từ bảng tổng hợp doanh_thu_ngay;
+   số hóa đơn đếm từ hoa_don vì doanh_thu_ngay.so_hoa_don đếm riêng từng loại dịch vụ (hóa đơn hỗn hợp tính 2 lần).
+   Tỷ trọng là NULL khi tổng doanh thu cả tháng bằng 0. */
 SELECT cn.ma_cn, cn.ten_cn,
-       SUM(d.tong_doanh_thu) AS doanh_thu_thang, SUM(d.so_hoa_don) AS so_hoa_don,
-       CAST(100.0 * SUM(d.tong_doanh_thu) / SUM(SUM(d.tong_doanh_thu)) OVER () AS DECIMAL(5,2)) AS ty_trong_phan_tram
-FROM dbo.doanh_thu_ngay d
-JOIN dbo.chi_nhanh cn ON cn.ma_cn = d.ma_cn
-WHERE d.ngay_doanh_thu >= '2026-10-01' AND d.ngay_doanh_thu < '2026-11-01'
-GROUP BY cn.ma_cn, cn.ten_cn
-ORDER BY doanh_thu_thang DESC;
+       dt.doanh_thu_thang, ISNULL(hd.so_hoa_don, 0) AS so_hoa_don,
+       CAST(100.0 * dt.doanh_thu_thang / NULLIF(SUM(dt.doanh_thu_thang) OVER (), 0) AS DECIMAL(5,2)) AS ty_trong_phan_tram
+FROM dbo.chi_nhanh cn
+JOIN (SELECT ma_cn, SUM(tong_doanh_thu) AS doanh_thu_thang
+      FROM dbo.doanh_thu_ngay
+      WHERE ngay_doanh_thu >= '2026-10-01' AND ngay_doanh_thu < '2026-11-01'
+      GROUP BY ma_cn) dt ON dt.ma_cn = cn.ma_cn
+LEFT JOIN (SELECT ma_cn, COUNT(*) AS so_hoa_don
+           FROM dbo.hoa_don
+           WHERE trang_thai = 'da_thanh_toan' AND ngay_lap >= '2026-10-01' AND ngay_lap < '2026-11-01'
+           GROUP BY ma_cn) hd ON hd.ma_cn = cn.ma_cn
+ORDER BY dt.doanh_thu_thang DESC;
 GO

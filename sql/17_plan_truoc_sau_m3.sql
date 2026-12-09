@@ -1,24 +1,54 @@
 /* Chụp execution plan trước/sau cho VĐ1, VĐ3 (lấp đầy, doanh thu), VĐ4.
    Cách dùng trong SSMS: kết nối localhost, mở file này, Ctrl+M (Include Actual Execution Plan),
    rồi chạy TỪNG KHỐI (bôi đen một khối giữa hai dòng ====, bấm F5). Chụp tab Execution plan và tab Messages.
-   Truy vấn lấy nguyên từ tools/do_tong_ket.py nên số khớp KetQua_VD1_VD5.csv. */
+   Truy vấn và baseline lấy nguyên từ tools/do_tong_ket.py (VĐ3 lấp đầy dùng bản gốc sp_lap_day của sql/10),
+   nên số khớp KetQua_VD1_VD5.csv. */
 USE FitLifeHub_Demo;
 GO
 SET NOCOUNT ON;
 SET STATISTICS IO, TIME ON;
 GO
 
-/* ===== CHUẨN BỊ (chạy một lần, cùng một cửa sổ truy vấn với các khối sau) ===== */
-DECLARE @def NVARCHAR(MAX) = OBJECT_DEFINITION(OBJECT_ID('dbo.sp_lap_day'));
+/* ===== CHUẨN BỊ 1: bản sao check_in chỉ có clustered index theo thời gian (chạy một lần, cùng cửa sổ với các khối sau) ===== */
 IF OBJECT_ID('tempdb..#log_before') IS NOT NULL DROP TABLE #log_before;
 SELECT ma_check_in, ma_cua, thoi_gian_vao, thoi_gian_ra, ket_qua INTO #log_before FROM dbo.check_in;
-CREATE CLUSTERED INDEX c ON #log_before(thoi_gian_vao, ma_check_in);   -- chỉ có clustered index theo thời gian
-IF OBJECT_ID('tempdb..#lap_day_before') IS NOT NULL DROP PROCEDURE #lap_day_before;
-SET @def = REPLACE(REPLACE(@def, 'dbo.sp_lap_day', '#lap_day_before'),
-                   'FROM dbo.check_in i', 'FROM #log_before i');   -- chỉ đổi tên thủ tục và bảng nguồn
-EXEC (@def);
+CREATE CLUSTERED INDEX c ON #log_before(thoi_gian_vao, ma_check_in);
 IF OBJECT_ID('tempdb..#mau') IS NOT NULL DROP TABLE #mau;
 SELECT TOP(500) ma_hv INTO #mau FROM dbo.hoi_vien ORDER BY ma_hv;
+IF OBJECT_ID('tempdb..#lap_day_before') IS NOT NULL DROP PROCEDURE #lap_day_before;
+GO
+
+/* ===== CHUẨN BỊ 2: thủ tục baseline VĐ3 lấp đầy ===== */
+/* Đây là định nghĩa GỐC của sp_lap_day trong sql/10_m1_hoi_vien.sql (chưa tối ưu), chỉ đổi tên thành #lap_day_before
+   và đọc từ #log_before thay vì dbo.check_in. Giống cách tools/do_tong_ket.py dựng baseline.
+   KHÔNG dùng bản dbo.sp_lap_day đang chạy trong CSDL: đó là bản đã tối ưu ở sql/14_vd3_lap_day.sql. */
+CREATE PROCEDURE #lap_day_before @ma_cn VARCHAR(20), @tu DATE, @den DATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF DATEDIFF(DAY,@tu,@den) NOT BETWEEN 1 AND 31 THROW 51006, N'Chọn khoảng từ 1 đến 31 ngày.', 1;
+    DECLARE @suc_chua INT = (SELECT suc_chua FROM dbo.chi_nhanh WHERE ma_cn = @ma_cn);
+    IF @suc_chua IS NULL THROW 51007, N'Không tìm thấy chi nhánh.', 1;
+    WITH khung AS (
+        SELECT gio = DATEADD(HOUR,n-1,CONVERT(DATETIME2(0),@tu))
+        FROM seed.so WHERE n <= DATEDIFF(HOUR,@tu,@den)
+    ), luot AS (
+        SELECT i.thoi_gian_vao,
+               luc_ra = COALESCE(i.thoi_gian_ra,
+                   CASE WHEN CONVERT(DATE,i.thoi_gian_vao) = CONVERT(DATE,SYSDATETIME()) THEN CONVERT(DATETIME2(0),SYSDATETIME())
+                        ELSE CONVERT(DATETIME2(0),DATEADD(DAY,1,CONVERT(DATE,i.thoi_gian_vao))) END)
+        FROM #log_before i JOIN dbo.cua_kiem_soat c ON c.ma_cua = i.ma_cua
+        WHERE c.ma_cn = @ma_cn AND i.ket_qua = 'hop_le'
+          AND i.thoi_gian_vao >= DATEADD(DAY,-1,CONVERT(DATETIME2(0),@tu)) AND i.thoi_gian_vao < @den
+    )
+    SELECT k.gio,
+           so_luot = SUM(CASE WHEN l.thoi_gian_vao IS NULL THEN 0 ELSE 1 END),
+           ty_le_phan_tram = CONVERT(DECIMAL(9,2), SUM(CASE WHEN l.thoi_gian_vao IS NULL THEN 0 ELSE
+               DATEDIFF(SECOND,GREATEST(l.thoi_gian_vao,k.gio),LEAST(l.luc_ra,DATEADD(HOUR,1,k.gio))) END)
+               * 100.0 / (3600.0 * @suc_chua))
+    FROM khung k LEFT JOIN luot l ON l.thoi_gian_vao < DATEADD(HOUR,1,k.gio) AND l.luc_ra > k.gio
+    GROUP BY k.gio ORDER BY k.gio;
+END;
 GO
 
 /* ===== VĐ1 TRƯỚC: kiểm quyền vào, quét bảng (INDEX(0)) ===== */
