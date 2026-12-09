@@ -1,0 +1,5 @@
+﻿id,tan_suat,mo_ta,elapsed_ms_trung_vi,cpu_ms_trung_vi,elapsed_ms_min,elapsed_ms_max,logical_reads,so_dong,cost,toan_tu,so_lan
+QH01,"Cao, mỗi lượt quét thẻ vào cửa (VĐ1)",Kiểm quyền vào cửa của một hội viên,1,1,1,2,133,1,0.144,"Compute Scalar×1, Nested Loops×1, Constant Scan×1, Clustered Index Scan×1",5
+QH02,"Thấp, xem báo cáo lấp đầy theo tháng (VĐ3)",Đọc lượt check-in của một chi nhánh trong tháng (phần đọc bảng check_in của sp_lap_day),206,191,189,220,3916,1,1.1015,"Compute Scalar×2, Stream Aggregate×1, Hash Match×1, Clustered Index Scan×1, Clustered Index Seek×1",5
+QH03,"Thấp, báo cáo doanh thu chi nhánh theo tháng (VĐ3)",Doanh thu CN01 tháng 10 theo loại dịch vụ,62,32,53,63,7457,2,22.9482,"Nested Loops×7, Compute Scalar×6, Stream Aggregate×3, Clustered Index Seek×3, Table Spool×3, Sort×2, Segment×2, Index Seek×2, Sequence Project×1, Clustered Index Scan×1",5
+QH04,"Trung bình, xét hạng thành viên (VĐ4)","Chi tiêu 12 tháng, điểm và hạng của 500 hội viên",68,66,53,71,1683,500,1.017,"Compute Scalar×3, Nested Loops×2, Hash Match×2, Top×2, Stream Aggregate×2, Index Scan×2, Sort×1, Clustered Index Scan×1, Constant Scan×1, Index Seek×1",5
