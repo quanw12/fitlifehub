@@ -17,7 +17,7 @@ FROM dbo.dang_ky_goi d
 JOIN dbo.hoi_vien h ON h.ma_hv = d.ma_hv AND h.trang_thai = 'hoat_dong'
 OUTER APPLY (SELECT MAX(c.thoi_gian_vao) AS lan_vao_gan_nhat
              FROM dbo.check_in c
-             WHERE c.ma_hv = d.ma_hv AND c.ket_qua = 'hop_le' AND c.thoi_gian_vao <= DATEADD(DAY, 1, @hom_nay)) lv
+             WHERE c.ma_hv = d.ma_hv AND c.ket_qua = 'hop_le' AND c.thoi_gian_vao < DATEADD(DAY, 1, @hom_nay)) lv
 WHERE d.trang_thai = 'con_hieu_luc'
   AND @hom_nay BETWEEN d.ngay_bat_dau AND d.ngay_het_han
   AND (d.ngay_het_han <= DATEADD(DAY, 7, @hom_nay)
