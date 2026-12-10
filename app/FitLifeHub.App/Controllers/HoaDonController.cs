@@ -132,7 +132,7 @@ public class HoaDonController(ISqlDb db) : Controller
             await db.QueryAsync(proc, bind, isProc: true);
             TempData["Ok"] = message;
         }
-        catch (SqlException ex) when (ex.Number is >= 51100 and <= 51111 or >= 50500 and <= 50599 or 2601 or 2627)
+        catch (SqlException ex) when (ex.Number is >= 51100 and <= 51111 or >= 50500 and <= 50599 or 51001 or 547 or 2601 or 2627)
         {
             TempData["Err"] = ex.Number is 2601 or 2627 ? "Mã giao dịch đã được sử dụng." : ex.Message;
             if (quayVeDanhSachKhiLoi) return RedirectToAction(nameof(Index));

@@ -97,7 +97,7 @@ Giả sử câu lệnh `sqlcmd` ở bước 1 trả ra:
    "@
    ```
 10. Trên trang **Lịch PT** (`/LichPt?maHv=<MA_HV>`):
-    - Mục **Ghi kết quả**: Mã lịch `LHDEMO01`, Mã HLV `<MA_HLV>`, Bắt đầu thực tế: *08:00 hôm qua*, Kết thúc thực tế: *09:00 hôm qua*, Kết quả: `Hoàn thành` → bấm **Lưu kết quả** (`so_buoi_pt_con_lai` giảm từ `12` xuống `11`; ảnh K4 chụp với hội viên HV002514, gói PT 30 buổi).
+    - Mục **Ghi kết quả**: Mã lịch `LHDEMO01`, Mã HLV `<MA_HLV>`, Bắt đầu thực tế: *08:00 hôm qua*, Kết thúc thực tế: *09:00 hôm qua*, Kết quả: `Hoàn thành` → bấm **Lưu kết quả** (ảnh K4 chụp với hội viên HV002514, gói PT 36 buổi (GOI08), còn 30 → 29 buổi).
     - Mục **Đánh giá lần hẹn**: Mã lịch `LHDEMO01`, Mã hội viên `<MA_HV>`, Điểm `5`, Nhận xét `HLV hướng dẫn kỹ thuật rất sát sao` → bấm **Ghi đánh giá** → thấy cột `diem = 5` trên bảng lịch sử (nếu bấm gửi lần 2 hoặc nhập mã HV khác sẽ báo lỗi chặn ngay!) → **Chụp ảnh `K4_09_KetQuaVaDanhGiaPT.png`**.
 
 ### K6 · Báo cáo định kỳ Lấp đầy theo giờ & Doanh thu tháng (VĐ3)
