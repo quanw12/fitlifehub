@@ -70,54 +70,54 @@ public class LichPtController(ISqlDb db) : Controller
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public Task<IActionResult> Dat(string? maHv, string? maDk, int maKhung, string? leTan)
+    public Task<IActionResult> Dat(string? maHv, string? maDk, int maKhung, string? leTan, string? maCn, DateOnly? ngay)
     {
         if (!ModelState.IsValid || !LaMa(maHv) || !LaMa(maDk) || maKhung <= 0 || leTan?.Trim().Length > 20)
-            return Loi("Nhập hội viên, đăng ký gói và khung giờ.", maHv);
+            return Loi("Nhập hội viên, đăng ký gói và khung giờ.", maHv, maCn, ngay);
         return Ghi("dbo.sp_dat_lich_pt", p =>
         {
             p.Ma("@ma_lich", MaMoi("LH")); p.Ma("@ma_hv", maHv!.Trim()); p.Ma("@ma_dk", maDk!.Trim());
             p.Add("@ma_khung", SqlDbType.Int).Value = maKhung;
             p.Ma("@le_tan", string.IsNullOrWhiteSpace(leTan) ? null : leTan.Trim());
-        }, "Đã đặt lịch.", maHv);
+        }, "Đã đặt lịch.", maHv, maCn, ngay);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public Task<IActionResult> Huy(string? maLich, string? nguoiHuy, string? maHv)
+    public Task<IActionResult> Huy(string? maLich, string? nguoiHuy, string? maHv, string? maCn, DateOnly? ngay)
     {
-        if (!LaMa(maLich) || !LaMa(nguoiHuy)) return Loi("Nhập mã lịch và người hủy.", maHv);
+        if (!LaMa(maLich) || !LaMa(nguoiHuy)) return Loi("Nhập mã lịch và người hủy.", maHv, maCn, ngay);
         return Ghi("dbo.sp_huy_lich_pt", p =>
         {
             p.Ma("@ma_lich", maLich!.Trim()); p.Ma("@nguoi_huy", nguoiHuy!.Trim());
-        }, "Đã hủy lịch.", maHv);
+        }, "Đã hủy lịch.", maHv, maCn, ngay);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public Task<IActionResult> KetQua(string? maLich, string? maNv, string? ketQua, DateTime? batDau, DateTime? ketThuc, string? maHv)
+    public Task<IActionResult> KetQua(string? maLich, string? maNv, string? ketQua, DateTime? batDau, DateTime? ketThuc, string? maHv, string? maCn, DateOnly? ngay)
     {
         if (!ModelState.IsValid || !LaMa(maLich) || !LaMa(maNv) || ketQua is not ("hoan_thanh" or "vang_mat") ||
             batDau is null || ketThuc is null)
-            return Loi("Nhập lịch, HLV, kết quả và giờ thực tế.", maHv);
+            return Loi("Nhập lịch, HLV, kết quả và giờ thực tế.", maHv, maCn, ngay);
         return Ghi("dbo.sp_ket_qua_pt", p =>
         {
             p.Ma("@ma_lich", maLich!.Trim()); p.Ma("@ma_nv", maNv!.Trim()); p.Ma("@ma_buoi", MaMoi("BD"));
             p.Ma("@ket_qua", ketQua);
             p.Add("@bat_dau", SqlDbType.DateTime2).Value = batDau.Value;
             p.Add("@ket_thuc", SqlDbType.DateTime2).Value = ketThuc.Value;
-        }, "Đã ghi kết quả và trừ một buổi.", maHv);
+        }, "Đã ghi kết quả và trừ một buổi.", maHv, maCn, ngay);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
-    public Task<IActionResult> DanhGia(string? maLich, string? maHv, byte diem, string? nhanXet)
+    public Task<IActionResult> DanhGia(string? maLich, string? maHv, byte diem, string? nhanXet, string? maCn, DateOnly? ngay)
     {
         if (!ModelState.IsValid || !LaMa(maLich) || !LaMa(maHv) || diem is < 1 or > 5 || nhanXet?.Length > 500)
-            return Loi("Nhập mã lịch, hội viên, điểm 1–5 và nhận xét tối đa 500 ký tự.", maHv);
+            return Loi("Nhập mã lịch, hội viên, điểm 1–5 và nhận xét tối đa 500 ký tự.", maHv, maCn, ngay);
         return Ghi("dbo.sp_danh_gia_pt", p =>
         {
             p.Ma("@id", MaMoi("DG")); p.Ma("@ma_lich", maLich!.Trim()); p.Ma("@ma_hv", maHv!.Trim());
             p.Add("@diem", SqlDbType.TinyInt).Value = diem;
             p.Add("@nhan_xet", SqlDbType.NVarChar, 500).Value = (object?)nhanXet ?? DBNull.Value;
-        }, "Đã ghi đánh giá.", maHv);
+        }, "Đã ghi đánh giá.", maHv, maCn, ngay);
     }
 
     private async Task<IActionResult> Ghi(string proc, Action<SqlParameterCollection> bind, string message,

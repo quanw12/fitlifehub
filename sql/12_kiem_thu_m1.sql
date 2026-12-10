@@ -19,6 +19,7 @@ IF NOT EXISTS (SELECT 1 FROM dbo.check_in WHERE ma_hv='HV-M1-TEST' AND ma_cua='Q
     THROW 51901,N'M1 sai chi nhánh phải từ chối và ghi log.',1;
 WAITFOR DELAY '00:00:01.100';
 EXEC dbo.sp_check_in 'HV-M1-TEST','QR-CN01';
+WAITFOR DELAY '00:00:01.100';
 EXEC dbo.sp_check_in 'HV-M1-TEST','QR-CN01';
 IF (SELECT COUNT(*) FROM dbo.check_in WHERE ma_hv='HV-M1-TEST' AND ket_qua='hop_le' AND thoi_gian_ra IS NULL)<>1
     THROW 51902,N'M1 chỉ một lượt vào được mở.',1;

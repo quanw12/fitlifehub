@@ -53,7 +53,7 @@ Tỷ lệ sai phụ thuộc số lượt điều chuyển trong dữ liệu mô 
 
 Điều kiện: SQL Server 2025 Express, RAM 8 GB (lúc đo còn trống dưới 1 GB). Mỗi truy vấn đo 5 lần, cold cache, lấy trung vị thời gian. `buoi_day_pt` 84.284 dòng, `nhat_ky_ton_kho` 77.626 dòng, `lich_su_cong_tac` 532 dòng. Số liệu gốc ở `sql/ket_qua/mang_quan/`, plan mở bằng SSMS ở thư mục `plan/`.
 
-> Bảng dưới là lần đo trước; lần đo lại ngày 30/11 dùng trong báo cáo M4 và Bảng 18 là QM03 30→2, QM04 38→9, QM07B 71→48, QM08 59→37 ms.
+> Bảng dưới là lần đo trước; lần đo lại ngày 30/11 dùng trong báo cáo M4 và Bảng 13 của báo cáo tổng kết chuẩn mẫu là QM03 30→2, QM04 38→9, QM07B 71→48, QM08 59→37 ms.
 
 | Mã | Truy vấn | TRƯỚC ms | SAU ms | TRƯỚC reads | SAU reads | Giảm reads |
 |---|---|---:|---:|---:|---:|---:|

@@ -8,10 +8,12 @@ CSDL `FitLifeHub_Demo` trên SQL Server 2022 Developer Edition (16.0.1000.6), de
 
 | Vấn đề | Trước | Sau | Ghi chú |
 |---|---|---|---|
-| VĐ1 quyền vào, `dang_ky_goi` | 133 trang, Clustered Index Scan | 2 trang, Index Seek (`ix_dk_check_in`) | 1 ms so với 0 ms |
-| VĐ3 lấp đầy, `sp_lap_day` CN01 tháng 10 | 991.577 trang (Worktable 964.648, `#log_before` 26.904) | 202.718 trang (`seed.so` 202.355, `check_in` 359) | 2.513 ms so với 377 ms; trung vị 5 lượt 2.047 so với 255 ms (`DO_TONG_KET.csv`) |
-| VĐ3 doanh thu CN01 tháng 10 | 9.885 trang (`hoa_don` 1.684, `chi_tiet_hoa_don` 2.774, `goi_dich_vu` 1.152, worktable 4.275) | 5 trang (`doanh_thu_ngay`) | 26 ms so với 0 ms |
-| VĐ4 hạng và điểm, 500 hội viên | 1.677 trang (`hang_thanh_vien` 1.000, `hoa_don` 431, `lich_su_diem` 244) | 7 trang (`loyalty_hoi_vien` 5) | 76 ms so với 1 ms |
+| VĐ1 quyền vào, `dang_ky_goi` | 133 trang, Clustered Index Scan | 2 trang, Index Seek (`ix_dk_check_in`) |  |
+| VĐ3 lấp đầy, `sp_lap_day` CN01 tháng 10 | 991.577 trang (Worktable 964.648, `#log_before` 26.904) | 202.718 trang (`seed.so` 202.355, `check_in` 359) | trung vị 5 lượt 2.047 so với 255 ms (`DO_TONG_KET.csv`) |
+| VĐ3 doanh thu CN01 tháng 10 | 9.885 trang (`hoa_don` 1.684, `chi_tiet_hoa_don` 2.774, `goi_dich_vu` 1.152, worktable 4.275) | 5 trang (`doanh_thu_ngay`) |  |
+| VĐ4 hạng và điểm, 500 hội viên | 1.677 trang (`hang_thanh_vien` 1.000, `hoa_don` 431, `lich_su_diem` 244) | 7 trang (`loyalty_hoi_vien` 5) |  |
+
+Thời gian trong tab Messages của SSMS gồm cả chi phí dựng Actual Plan nên không dùng để so sánh; thời gian so sánh là trung vị 5 lượt: trên máy này dùng `DO_TONG_KET.csv` (cột Ghi chú), còn bộ chính của báo cáo là `docs/nop/KetQua_VD1_VD5.csv` (Bảng 11).
 
 Ảnh minh chứng (21 ảnh) nằm trong [FitLifeHub_MinhChung_M3_Thanh.zip](nop/FitLifeHub_MinhChung_M3_Thanh.zip); danh mục ảnh ở `README.md` trong gói.
 
@@ -19,7 +21,7 @@ CSDL `FitLifeHub_Demo` trên SQL Server 2022 Developer Edition (16.0.1000.6), de
 
 **VĐ1.** Truy vấn kiểm quyền vào được chạy hai lần: ép `WITH (INDEX(0))` (quét clustered index của `dang_ky_goi`) và ép `WITH (INDEX(ix_dk_check_in))`. Trước đọc 133 trang vì phải quét cả bảng đăng ký; sau chỉ 2 trang vì chỉ mục khóa `(ma_hv, ma_cn, trang_thai, ngay_het_han)` cho phép tìm thẳng theo hội viên, chi nhánh và trạng thái. Ảnh: `vd1_truoc_*`, `vd1_sau_*`.
 
-**VĐ3 lấp đầy.** Baseline là định nghĩa gốc của `sp_lap_day` (`sql/10`) chạy trên bản sao `#log_before` chỉ có clustered index theo thời gian, giống cách `tools/do_tong_ket.py` dựng đối chứng. Bản sau là `dbo.sp_lap_day` đã tối ưu (`sql/14`) trên `check_in` có chỉ mục `ix_check_in_cua_gio` và phân vùng theo tháng. Trước đọc 991.577 trang, phần lớn nằm ở Worktable (964.648 trang) vì thủ tục gốc nối từng khung giờ với các lượt vào qua Table Spool, cộng 26.904 trang đọc `#log_before`; chạy 2.513 ms (CPU 17.655 ms, vì plan chạy song song 8 luồng). Sau đọc 202.718 trang, trong đó `seed.so` (bảng sinh khung giờ) chiếm 202.355 trang còn `check_in` chỉ 359 trang; chạy 377 ms. Cải thiện đến từ cả hai thay đổi: thủ tục viết lại để tách từng lượt vào thành các khung giờ, và chỉ mục theo cửa–thời gian. Ảnh chụp một lượt cho kết quả cùng hướng với trung vị 5 lượt của `do_tong_ket.py` (2.047 → 255 ms). Ảnh: `vd3_lapday_*`.
+**VĐ3 lấp đầy.** Baseline là định nghĩa gốc của `sp_lap_day` (`sql/10`) chạy trên bản sao `#log_before` chỉ có clustered index theo thời gian, giống cách `tools/do_tong_ket.py` dựng đối chứng. Bản sau là `dbo.sp_lap_day` đã tối ưu (`sql/14`) trên `check_in` có chỉ mục `ix_check_in_cua_gio` và phân vùng theo tháng. Trước đọc 991.577 trang, phần lớn nằm ở Worktable (964.648 trang) vì thủ tục gốc nối từng khung giờ với các lượt vào qua Table Spool, cộng 26.904 trang đọc `#log_before`. Sau đọc 202.718 trang, trong đó `seed.so` (bảng sinh khung giờ) chiếm 202.355 trang còn `check_in` chỉ 359 trang. Cải thiện đến từ cả hai thay đổi: thủ tục viết lại để tách từng lượt vào thành các khung giờ, và chỉ mục theo cửa–thời gian. Ảnh chụp một lượt cho kết quả cùng hướng với trung vị 5 lượt của `do_tong_ket.py` (2.047 → 255 ms). Ảnh: `vd3_lapday_*`.
 
 **VĐ3 doanh thu.** Trước, `hoa_don` nối `CROSS APPLY tvf_tien_dong_hoa_don` phải tính lại từng hóa đơn của CN01 (405 hóa đơn, mỗi hóa đơn đọc `chi_tiet_hoa_don` và `goi_dich_vu`), tổng 9.885 trang; plan có Table Spool và Sort. Sau chỉ đọc 5 trang trong bảng tổng hợp `doanh_thu_ngay` bằng một Clustered Index Seek, rẻ hơn gần 2.000 lần. Đổi lại, mỗi thanh toán hoặc hủy phải cập nhật bảng tổng hợp; việc này nằm trong cùng giao dịch và được khóa theo (chi nhánh, ngày). Ảnh: `vd3_doanhthu_*`.
 

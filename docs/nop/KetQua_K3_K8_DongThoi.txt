@@ -1,0 +1,21 @@
+$ python kiem_thu_lien_mang.py --server "localhost\SQLEXPRESS" --database FitLifeHub_KiemCuoi
+ĐẠT M1/M3 · Gói ngừng bán và dịch vụ chưa bắt đầu bị từ chối
+ĐẠT M3 · Từ chối thu vượt và hai thanh toán đồng thời không mất điểm/chi tiêu
+ĐẠT M1 · Gói mua ở CN01 bị từ chối ở CN02, vẫn vào/ra được ở CN01
+ĐẠT M2 · Sai chi nhánh bị chặn, đặt đồng thời chỉ một người thắng, hủy giải phóng khung
+ĐẠT M2/M3 · Kết quả trừ một buổi, đánh giá đúng hội viên, gói đã dùng không được hoàn
+ĐẠT M3/M4 · Hủy toàn bộ hóa đơn hỗn hợp hoàn kho và điểm đúng một lần
+
+$ FITLIFE_DB=FitLifeHub_KiemCuoi bash test_ban_dong_thoi.sh
+vong 1: phien_thanh_cong=1 ton/so_dong_nhat_ky=0/1
+vong 2: phien_thanh_cong=1 ton/so_dong_nhat_ky=0/1
+vong 3: phien_thanh_cong=1 ton/so_dong_nhat_ky=0/1
+vong 4: phien_thanh_cong=1 ton/so_dong_nhat_ky=0/1
+vong 5: phien_thanh_cong=1 ton/so_dong_nhat_ky=0/1
+vong 6: phien_thanh_cong=1 ton/so_dong_nhat_ky=0/1
+vong 7: phien_thanh_cong=1 ton/so_dong_nhat_ky=0/1
+vong 8: phien_thanh_cong=1 ton/so_dong_nhat_ky=0/1
+vong 9: phien_thanh_cong=1 ton/so_dong_nhat_ky=0/1
+vong 10: phien_thanh_cong=1 ton/so_dong_nhat_ky=0/1
+DAT 10/10 vong
+

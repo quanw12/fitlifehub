@@ -13,7 +13,10 @@ else
             <tr>@foreach (DataColumn c in Model.Columns)
                 {
                     var v = r[c];
-                    <td>@(v is DateTime d ? (d.TimeOfDay == TimeSpan.Zero ? d.ToString("dd/MM/yyyy") : d.ToString("dd/MM/yyyy HH:mm")) : v is decimal m ? m.ToString("N0") : v.ToString())</td>
+                    var ten_cot = c.ColumnName.ToLowerInvariant();
+                    var la_gio = ten_cot.Contains("gio") || ten_cot.Contains("khung") || ten_cot.Contains("thoi_gian");
+                    var la_ty_le = ten_cot.Contains("ty_le") || ten_cot.Contains("phan_tram");
+                    <td>@(v is DateTime d ? (la_gio || d.TimeOfDay != TimeSpan.Zero ? d.ToString("dd/MM/yyyy HH:mm") : d.ToString("dd/MM/yyyy")) : v is decimal m ? m.ToString(la_ty_le ? "N2" : "N0") : v.ToString())</td>
                 }
             </tr>
         }
