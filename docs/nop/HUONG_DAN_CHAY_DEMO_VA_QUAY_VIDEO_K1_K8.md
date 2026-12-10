@@ -97,7 +97,7 @@ Giả sử câu lệnh `sqlcmd` ở bước 1 trả ra:
    "@
    ```
 10. Trên trang **Lịch PT** (`/LichPt?maHv=<MA_HV>`):
-    - Mục **Ghi kết quả**: Mã lịch `LHDEMO01`, Mã HLV `<MA_HLV>`, Bắt đầu thực tế: *08:00 hôm qua*, Kết thúc thực tế: *09:00 hôm qua*, Kết quả: `Hoàn thành` → bấm **Lưu kết quả** (`so_buoi_pt_con_lai` giảm từ `12` xuống `11`).
+    - Mục **Ghi kết quả**: Mã lịch `LHDEMO01`, Mã HLV `<MA_HLV>`, Bắt đầu thực tế: *08:00 hôm qua*, Kết thúc thực tế: *09:00 hôm qua*, Kết quả: `Hoàn thành` → bấm **Lưu kết quả** (`so_buoi_pt_con_lai` giảm từ `12` xuống `11`; ảnh K4 chụp với hội viên HV002514, gói PT 30 buổi).
     - Mục **Đánh giá lần hẹn**: Mã lịch `LHDEMO01`, Mã hội viên `<MA_HV>`, Điểm `5`, Nhận xét `HLV hướng dẫn kỹ thuật rất sát sao` → bấm **Ghi đánh giá** → thấy cột `diem = 5` trên bảng lịch sử (nếu bấm gửi lần 2 hoặc nhập mã HV khác sẽ báo lỗi chặn ngay!) → **Chụp ảnh `K4_09_KetQuaVaDanhGiaPT.png`**.
 
 ### K6 · Báo cáo định kỳ Lấp đầy theo giờ & Doanh thu tháng (VĐ3)
@@ -129,7 +129,7 @@ Dùng **OBS Studio** hoặc **Windows Snipping Tool / Xbox Game Bar (`Win + G`)*
 - **`1:40 – 2:35` (K3 & K4 – Đặt lịch PT đồng thời VĐ2, Kết quả & Đánh giá):**
   > *"Ở phân hệ M2 cho K3 và K4, em mở khung 10:00 cho HLV tại CN01. Màn hình đặt lịch chỉ liệt kê gói PT đúng chi nhánh và còn lượt giữ chỗ khả dụng. Sau khi lễ tân CN01 đặt lịch thành công, khi chạy kiểm thử 2 kết nối tranh chấp đồng thời trên cùng 1 khung, nhờ khóa giao dịch có thứ tự và filtered unique index ux_lich_hen_pt_slot, chỉ đúng 1 hội viên đặt được và hủy trước giờ hẹn sẽ giải phóng lại khung. Với buổi đã diễn ra, HLV ghi nhận kết quả hoàn thành sẽ trừ nguyên tử 1 buổi PT và chỉ hội viên đứng tên mới gửi được đánh giá 5 sao duy nhất một lần; lúc này nếu thử hủy hoàn hóa đơn gốc sẽ bị chặn do gói đã sử dụng."*
 - **`2:35 – 3:15` (K6 – Báo cáo Lấp đầy & Doanh thu VĐ3):**
-  > *"Ở K6, màn hình báo cáo tỷ lệ lấp đầy theo giờ tại CN01 tháng 10 khai thác phân vùng tháng trên 434.000 lượt check-in, rút thời gian từ 27,5 giây xuống dưới 1 giây; báo cáo doanh thu tháng đọc từ bảng tổng hợp chỉ mất 0,7 ms."*
+  > *"Ở K6, màn hình báo cáo tỷ lệ lấp đầy theo giờ tại CN01 tháng 10 trên 434.000 lượt check-in, rút thời gian từ 27,6 giây xuống dưới 1 giây nhờ viết lại thủ tục và chỉ mục (đối chứng: thủ tục gốc trên bản sao chưa phân vùng); báo cáo doanh thu tháng đọc từ bảng tổng hợp chỉ mất 0,7 ms."*
 - **`3:15 – 4:00` (K7 & K8 – Điều chuyển Hoa hồng VĐ5 & Bán đồng thời món cuối):**
   > *"Cuối cùng ở K7 và K8, khi HLV điều chuyển chi nhánh giữa tháng, hệ thống tự động đóng các khung trống tương lai ở chi nhánh cũ và Dashboard tính chuẩn xác hoa hồng từng buổi theo đúng chi nhánh HLV công tác tại ngày dạy. Trên cửa sổ terminal, công cụ chạy 10 vòng hai quầy cùng bán sản phẩm tồn kho cuối cùng đều đảm bảo đúng 1 quầy xuất được hàng, tồn kho về 0 và tuyệt đối không âm kho. Em xin kết thúc phần demo."*
 
