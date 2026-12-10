@@ -1,6 +1,6 @@
 # Tổng hợp benchmark cả nhóm
 
-Tệp này do `tools/tong_hop_benchmark.py` tạo, không sửa tay.
+Bản đã biên tập tay từ đầu ra của `tools/tong_hop_benchmark.py` (số kiểu Việt); chạy lại script sẽ ghi đè.
 
 ## Bộ đo QH01–QH04 (chạy bởi Thanh): VĐ1, VĐ3, VĐ4
 
