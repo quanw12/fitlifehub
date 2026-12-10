@@ -2,7 +2,7 @@
 
 > Số liệu trong biên bản (25 bảng, 38 FK, 12 phép kiểm, 21/21 ca) là của commit `692b6bc` ngày 30/11. Bản tích hợp có 27 bảng dbo, 46 FK, 23 phép đối soát ở sql/99 và 24/24 ca ở sql/07; ba lỗi ở mục 4 đã được sửa. ERD hiện có 5 trang; trang lược đồ logic đã bỏ, xem docs/LUOC_DO_TICH_HOP.md.
 
-Đây là bản rà soát ngày 30/11/2026. Trạng thái cài đặt và kết quả kiểm thử mới nằm trong [hồ sơ tổng kết](README.md).
+Đây là bản rà soát ngày 30/11/2026. Trạng thái cài đặt và kết quả kiểm thử mới nằm trong [hồ sơ tổng kết](nop/README.md).
 
 Nhóm ADB.24C03.09 · CSC12002 · Đối chiếu ngày 30/11/2026  
 Mã nguồn kiểm tra trên `quanw12/fitlifehub`, nhánh `main`, commit `692b6bcb03bc7cd72dc292e43724fe96fdc302c5`.
@@ -34,7 +34,7 @@ SQL Server cục bộ có 25 bảng `dbo`: 91.683 lịch PT, 84.284 buổi PT, 7
 
 ## 3. Bản hiệu chỉnh ERD theo buổi vấn đáp
 
-Dùng [bản ERD sáu trang](ERD_FitLifeHub_HieuChinh.pdf) thay các hình ở Chương 3 và Chương 5. Trang 1 là ERD tổng mức quan niệm. Trang 2–5 vẽ bốn phân hệ và liệt kê thuộc tính theo từng dòng. Trang 6 ghi lại lược đồ logic tại commit `692b6bc` với 25 bảng và 38 FK. Bản SQL mảng Quân đã thay hai khóa ngoại đơn của nhật ký bằng một khóa ngoại ghép. Cập nhật hình logic tổng theo bản SQL cuối khi ghép các mảng.
+Dùng [bản ERD sáu trang](nop/ERD_FitLifeHub_HieuChinh.pdf) thay các hình ở Chương 3 và Chương 5. Trang 1 là ERD tổng mức quan niệm. Trang 2–5 vẽ bốn phân hệ và liệt kê thuộc tính theo từng dòng. Trang 6 ghi lại lược đồ logic tại commit `692b6bc` với 25 bảng và 38 FK. Bản SQL mảng Quân đã thay hai khóa ngoại đơn của nhật ký bằng một khóa ngoại ghép. Cập nhật hình logic tổng theo bản SQL cuối khi ghép các mảng.
 
 ### 3.1 Những điểm cô hỏi và cách sửa
 
@@ -97,7 +97,7 @@ Kiểm lại ngày 30/11/2026. GitHub có một nhánh `main` tại `692b6bc`, h
 
 **Phần Quân có thể làm ngay.** Chốt tên bảng, khóa và giao dịch liên phân hệ ở bước 1. Ghép nội dung VĐ5 và M4 từ `fitlifehub/docs/CHUONG_VAT_LY_MANG_QUAN.md` vào bản báo cáo đang soạn. Bản `ADB.24C03.09.docx` hiện có Chương 1–6 và các hình cũ nên có thể dùng làm bản gốc để cập nhật.
 
-**Kết quả phần Quân sau cập nhật.** SQL chạy đạt 21/21 ca, hai quầy cùng bán món cuối đạt 10/10 vòng, và M4 đạt 11 ca HTTP. [Báo cáo Word](FitLifeHub_BaoCao_M4_Quan.docx) · [Minh chứng M4 và VĐ5](FitLifeHub_MinhChung_M4_Quan.zip)
+**Kết quả phần Quân sau cập nhật.** SQL chạy đạt 21/21 ca, hai quầy cùng bán món cuối đạt 10/10 vòng, và M4 đạt 11 ca HTTP. [Báo cáo Word](nop/FitLifeHub_BaoCao_M4_Quan.docx) · [Minh chứng M4 và VĐ5](nop/FitLifeHub_MinhChung_M4_Quan.zip)
 
 **Chốt cách đo trước khi thu kết quả.** Mẫu Word `07_TongHopBenchmark_Nhom.docx` ghi trung bình hai lượt cache nóng. `tools/benchmark.py` mặc định chạy năm lượt cache lạnh và lấy trung vị thời gian. Ghi phương pháp thực tế cạnh mỗi số liệu và dùng cùng điều kiện cho cặp đo trước/sau. Mục tiêu dưới 50 ms cho quyền vào cổng nên có phép đo luồng check-in với tải được mô tả bên cạnh số liệu truy vấn.
 
