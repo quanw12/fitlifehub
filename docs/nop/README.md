@@ -6,7 +6,7 @@ Nhóm ADB.24C03.09 · CSC12002 · Hạn Moodle **23:00 ngày 13/12/2026**.
 |---|---|
 | **[Báo cáo tổng kết chuẩn mẫu Khoa (Bản nộp chính)](FitLifeHub_BaoCao_TongKet_ChuanMau.docx)** | **Báo cáo hoàn chỉnh đúng khung mẫu Khoa (52 trang, đủ ERD Crow's Foot mới nhất, Mục 5 27 bảng BCNF/2NF, Execution Plan VĐ1–VĐ5, thống kê TK1–TK4, Job Loyalty, ảnh K1–K8 & Notion/GitHub)** |
 | [Slide thuyết trình (15 trang)](FitLifeHub_Slide_ThuyetTrinh.pptx) | Bộ 15 slide 16:9 trình bày ERD Crow's Foot, 27 bảng, Benchmark Trước/Sau, Logical Reads và ảnh giao diện K1–K8 |
-| [Báo cáo tổng kết Word (bản gốc nhóm)](FitLifeHub_BaoCao_TongKet.docx) | Bản nháp trước khi biên tập vào khung mẫu Khoa; KHÔNG nộp, bản nộp là ChuanMau |
+| [Báo cáo tổng kết Word (bản gốc nhóm)](../FitLifeHub_BaoCao_TongKet_BanNhap.docx) | Bản nháp trước khi biên tập vào khung mẫu Khoa; KHÔNG nộp, bản nộp là ChuanMau |
 | [Chuẩn hóa mục 5 (phụ thuộc hàm 27 quan hệ)](FitLifeHub_ChuanHoa_Muc5.docx) | Bảng phụ thuộc hàm và dạng chuẩn đầy đủ, phụ lục cho mục 5.2 |
 | [Báo cáo giai đoạn 1](FitLifeHub_BaoCao_GiaiDoan1_ThamChieu.docx) | Đặc tả, mã ràng buộc và tần suất tham chiếu |
 | [ERD Draw.io](ERD_FitLifeHub_HieuChinh.drawio) · [ERD PDF](ERD_FitLifeHub_HieuChinh.pdf) | ERD tổng và bốn trang chi tiết đã đồng bộ với Draw.io chung |
