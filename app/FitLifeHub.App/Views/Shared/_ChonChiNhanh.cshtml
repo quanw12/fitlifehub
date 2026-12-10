@@ -1,6 +1,7 @@
 @{ var dangChon = ViewBag.MaCn as string; }
 <div><label>Chi nhánh</label>
     <select name="maCn">
+        <option value="" selected="@(string.IsNullOrWhiteSpace(dangChon))">-- Tất cả chi nhánh --</option>
         @foreach (DataRow r in ((DataTable)ViewBag.ChiNhanh).Rows)
         {
             var ma = (string)r["ma_cn"];
