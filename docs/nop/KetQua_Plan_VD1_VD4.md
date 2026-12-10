@@ -16,13 +16,13 @@ Số dòng bảng liên quan (COUNT từ CSDL):
 | Bảng | Số dòng |
 |---|---:|
 | check_in | 434.000 |
-| dang_ky_goi | 8,400 |
-| hoi_vien | 6,000 |
-| hoa_don | 58,400 |
-| lich_su_diem | 57,506 |
+| dang_ky_goi | 8.400 |
+| hoi_vien | 6.000 |
+| hoa_don | 58.400 |
+| lich_su_diem | 57.506 |
 | hang_thanh_vien | 3 |
-| loyalty_hoi_vien | 6,000 |
-| doanh_thu_ngay | 4,812 |
+| loyalty_hoi_vien | 6.000 |
+| doanh_thu_ngay | 4.812 |
 
 File plan:
 
