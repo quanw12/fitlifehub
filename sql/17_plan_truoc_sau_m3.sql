@@ -2,7 +2,8 @@
    Cách dùng trong SSMS: kết nối localhost, mở file này, Ctrl+M (Include Actual Execution Plan),
    rồi chạy TỪNG KHỐI (bôi đen một khối giữa hai dòng ====, bấm F5). Chụp tab Execution plan và tab Messages.
    Truy vấn và baseline lấy nguyên từ tools/do_tong_ket.py (VĐ3 lấp đầy dùng bản gốc sp_lap_day của sql/10),
-   nên số khớp KetQua_VD1_VD5.csv. */
+   nên trên SQL Server Express (plan đơn luồng) số trang khớp docs/nop/KetQua_Plan_VD1_VD4.md (thời gian ms tùy máy). Bản Developer/Standard/Enterprise có thể chọn plan
+   song song cho baseline VĐ3 lấp đầy nên số trang trước lớn hơn (991.577 so với 284.741 ở DOP 8; xem mục 5 chương vật lý M3). */
 USE FitLifeHub_Demo;
 GO
 SET NOCOUNT ON;
@@ -59,6 +60,7 @@ WHERE d.trang_thai='con_hieu_luc' AND h.trang_thai='hoat_dong'
   AND CONVERT(date,SYSDATETIME()) BETWEEN d.ngay_bat_dau AND d.ngay_het_han
   AND NOT EXISTS (SELECT 1 FROM dbo.check_in c WHERE c.ma_hv=d.ma_hv AND c.ket_qua='hop_le' AND c.thoi_gian_ra IS NULL)
 GROUP BY d.ma_hv ORDER BY d.ma_hv;
+IF @hv IS NULL THROW 50001, N'Không còn hội viên có gói hiệu lực tại ngày chạy (CONVERT(DATE, SYSDATETIME())); dựng lại dữ liệu hoặc đổi mốc ngày trước khi đo.', 1;
 SELECT CONVERT(int, CASE WHEN EXISTS (
     SELECT 1 FROM dbo.dang_ky_goi d WITH (INDEX(0))
     WHERE d.ma_hv=@hv AND d.ma_cn=@cn AND d.trang_thai='con_hieu_luc'
@@ -73,6 +75,7 @@ WHERE d.trang_thai='con_hieu_luc' AND h.trang_thai='hoat_dong'
   AND CONVERT(date,SYSDATETIME()) BETWEEN d.ngay_bat_dau AND d.ngay_het_han
   AND NOT EXISTS (SELECT 1 FROM dbo.check_in c WHERE c.ma_hv=d.ma_hv AND c.ket_qua='hop_le' AND c.thoi_gian_ra IS NULL)
 GROUP BY d.ma_hv ORDER BY d.ma_hv;
+IF @hv IS NULL THROW 50001, N'Không còn hội viên có gói hiệu lực tại ngày chạy (CONVERT(DATE, SYSDATETIME())); dựng lại dữ liệu hoặc đổi mốc ngày trước khi đo.', 1;
 SELECT CONVERT(int, CASE WHEN EXISTS (
     SELECT 1 FROM dbo.dang_ky_goi d WITH (INDEX(ix_dk_check_in))
     WHERE d.ma_hv=@hv AND d.ma_cn=@cn AND d.trang_thai='con_hieu_luc'
@@ -101,6 +104,9 @@ GROUP BY loai_dich_vu ORDER BY loai_dich_vu;
 GO
 
 /* ===== VĐ4 TRƯỚC: tính chi tiêu 12 tháng và điểm cho 500 hội viên ===== */
+/* Bản TRƯỚC tính cửa sổ 12 tháng theo hôm nay, bản SAU đọc loyalty_hoi_vien: chỉ so được khi job loyalty đã chạy hôm nay. */
+IF NOT EXISTS (SELECT 1 FROM dbo.loyalty_job WHERE ten_job = 'loyalty_hang_ngay' AND xu_ly_den_ngay >= CONVERT(DATE, SYSDATETIME()))
+    THROW 50002, N'loyalty_hoi_vien chưa làm mới hôm nay: chạy EXEC dbo.sp_lam_moi_loyalty; trước khi đo để hai bên QH04/VĐ4 cùng mốc ngày.', 1;
 SELECT m.ma_hv, t.chi_tieu, p.diem, k.ma_hang FROM #mau m
 CROSS APPLY (SELECT COALESCE(SUM(tong_thanh_toan),0) chi_tieu FROM dbo.hoa_don
     WHERE ma_hv=m.ma_hv AND trang_thai='da_thanh_toan'
@@ -113,6 +119,9 @@ ORDER BY m.ma_hv;
 GO
 
 /* ===== VĐ4 SAU: đọc loyalty_hoi_vien ===== */
+/* Kiểm tra lại vì mỗi khối được bôi đen chạy riêng: khối SAU cũng không được đọc loyalty_hoi_vien cũ. */
+IF NOT EXISTS (SELECT 1 FROM dbo.loyalty_job WHERE ten_job = 'loyalty_hang_ngay' AND xu_ly_den_ngay >= CONVERT(DATE, SYSDATETIME()))
+    THROW 50002, N'loyalty_hoi_vien chưa làm mới hôm nay: chạy EXEC dbo.sp_lam_moi_loyalty; trước khi đo để hai bên QH04/VĐ4 cùng mốc ngày.', 1;
 SELECT m.ma_hv, l.tong_chi_tieu_12t, l.diem_tich_luy, l.ma_hang FROM #mau m
 JOIN dbo.loyalty_hoi_vien l ON l.ma_hv = m.ma_hv ORDER BY m.ma_hv;
 GO
