@@ -181,10 +181,12 @@ BEGIN
         UPDATE dbo.dang_ky_goi SET trang_thai='bao_luu',ngay_bat_dau_bao_luu=@ngay
         WHERE ma_dk=@ma_dk AND trang_thai='con_hieu_luc' AND @ngay BETWEEN ngay_bat_dau AND ngay_het_han;
         IF @@ROWCOUNT=0 THROW 51010,N'Chỉ bảo lưu gói còn hiệu lực.',1;
+        -- Buổi đã bắt đầu mà chưa ghi kết quả phải được HLV chốt trước, để không còn lịch da_dat trên gói bao_luu.
+        IF EXISTS (SELECT 1 FROM dbo.lich_hen_pt WHERE ma_dk=@ma_dk AND trang_thai='da_dat'
+                   AND (ngay_hen<@ngay OR (ngay_hen=@ngay AND gio_bat_dau<=CONVERT(TIME(0),@luc))))
+            THROW 51012,N'Còn buổi PT đã bắt đầu chưa ghi kết quả; HLV cần chốt buổi trước khi bảo lưu.',1;
         UPDATE dbo.lich_hen_pt SET trang_thai='hoi_vien_huy',thoi_gian_huy=@luc
-        -- Buổi đã bắt đầu trong ngày giữ da_dat để HLV ghi kết quả.
-        WHERE ma_dk=@ma_dk AND trang_thai='da_dat'
-          AND (ngay_hen>@ngay OR (ngay_hen=@ngay AND gio_bat_dau>CONVERT(TIME(0),@luc)));
+        WHERE ma_dk=@ma_dk AND trang_thai='da_dat';
     END;
     COMMIT TRANSACTION;
 END;

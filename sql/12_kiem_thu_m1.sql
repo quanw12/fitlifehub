@@ -47,7 +47,7 @@ IF NOT EXISTS (SELECT 1 FROM dbo.check_in WHERE ma_check_in='CI-M1-BOQUEN'
                AND thoi_gian_ra=CONVERT(DATETIME2(0),DATEADD(DAY,-2,@ngay)))
     THROW 51907,N'M1 lượt vào bỏ quên phải đóng lúc 00:00 ngày kế tiếp.',1;
 
-/* Bảo lưu giữ buổi đã bắt đầu trong ngày và hủy buổi chưa tới. Chỉ dựng được khi giờ 06-20 (CN01 mở 06:00-22:00). */
+/* Bảo lưu hủy buổi chưa tới và không để lại lịch da_dat trên gói bao_luu. Chỉ dựng được khi giờ 06-20 (CN01 mở 06:00-22:00). */
 DECLARE @hh INT=DATEPART(HOUR,SYSDATETIME()), @bo_qua BIT=0;
 IF @hh BETWEEN 6 AND 20
 BEGIN
@@ -62,21 +62,57 @@ BEGIN
     VALUES ('CT-M1-PT','HD-M1-PT',1,'goi','GOI06',1,0,0);
     INSERT dbo.dang_ky_goi(ma_dk,ma_hv,ma_goi,ma_cthd,ma_cn,ngay_bat_dau,ngay_het_han,trang_thai,so_buoi_pt_con_lai)
     VALUES ('DK-M1-PT','HV-M1-TEST','GOI06','CT-M1-PT','CN01',@ngay,@het,'con_hieu_luc',11);
-    INSERT dbo.khung_pt(ma_nv,ma_cn,ngay,gio_bat_dau)
-    VALUES (@hlv_test,'CN01',@ngay,@gio_qua),(@hlv_test,'CN01',@ngay,@gio_sau);
+    INSERT dbo.khung_pt(ma_nv,ma_cn,ngay,gio_bat_dau) VALUES (@hlv_test,'CN01',@ngay,@gio_sau);
     INSERT dbo.lich_hen_pt(ma_lich,ma_dk,ma_cn,ma_nv,ngay_hen,gio_bat_dau,trang_thai,ma_khung)
-    SELECT CASE WHEN gio_bat_dau=@gio_qua THEN 'LH-M1-QUA' ELSE 'LH-M1-SAU' END,
-           'DK-M1-PT',ma_cn,ma_nv,ngay,gio_bat_dau,'da_dat',ma_khung
+    SELECT 'LH-M1-SAU','DK-M1-PT',ma_cn,ma_nv,ngay,gio_bat_dau,'da_dat',ma_khung
     FROM dbo.khung_pt WHERE ma_nv=@hlv_test AND ngay=@ngay;
     EXEC dbo.sp_bao_luu_goi 'DK-M1-PT',0;
-    IF NOT EXISTS (SELECT 1 FROM dbo.lich_hen_pt WHERE ma_lich='LH-M1-QUA' AND trang_thai='da_dat')
-       OR NOT EXISTS (SELECT 1 FROM dbo.lich_hen_pt WHERE ma_lich='LH-M1-SAU' AND trang_thai='hoi_vien_huy')
-        THROW 51908,N'M1 bảo lưu giữ buổi đã bắt đầu và hủy buổi chưa tới.',1;
+    IF NOT EXISTS (SELECT 1 FROM dbo.lich_hen_pt WHERE ma_lich='LH-M1-SAU' AND trang_thai='hoi_vien_huy')
+       OR EXISTS (SELECT 1 FROM dbo.lich_hen_pt WHERE ma_dk='DK-M1-PT' AND trang_thai='da_dat')
+        THROW 51908,N'M1 bảo lưu phải hủy buổi chưa tới và không còn lịch da_dat.',1;
 END
 ELSE SET @bo_qua=1;
 
 ROLLBACK TRANSACTION;
-IF @bo_qua=0 PRINT N'M1 đạt 8/8 ca.';
-ELSE PRINT N'M1 đạt 7/7 ca; BỎ QUA ca bảo lưu do giờ hiện tại ngoài 06-20.';
+GO
+
+/* Ca 9: còn buổi đã bắt đầu chưa ghi kết quả thì bảo lưu bị chặn (51012), giao dịch không đổi gì. */
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @ngay DATE=CONVERT(DATE,SYSDATETIME()), @hh INT=DATEPART(HOUR,SYSDATETIME()), @nv VARCHAR(20), @loi INT=0;
+IF @hh BETWEEN 6 AND 20
+BEGIN
+    DECLARE @gio_qua TIME(0)=CAST(CONCAT(@hh,':00') AS TIME(0)),
+            @gio_sau TIME(0)=CAST(CONCAT(@hh+1,':00') AS TIME(0)), @het DATE=DATEADD(MONTH,1,@ngay);
+    SELECT TOP (1) @nv=ma_nv FROM dbo.nhan_vien WHERE ma_cn_hien_tai='CN01' ORDER BY ma_nv;
+    BEGIN TRANSACTION;
+    INSERT dbo.hoi_vien(ma_hv,ho_ten,sdt,cccd,gioi_tinh,ngay_sinh,ngay_dang_ky,trang_thai)
+    VALUES ('HV-M1-TEST2',N'Hội viên kiểm thử M1 ca 9','0900000012','990000000012','nu','1991-01-01',@ngay,'hoat_dong');
+    EXEC dbo.sp_tao_nhan_vien 'HLV-M1-TEST2','LS-M1-TEST2',N'HLV kiểm thử M1 ca 9','hlv',12000000,'2026-01-01','CN01';
+    INSERT dbo.hlv(ma_nv,chuyen_mon) VALUES ('HLV-M1-TEST2',N'Tăng cơ');
+    INSERT dbo.hoa_don(ma_hd,ngay_lap,ma_hv,ma_cn,ma_nv,tong_tien,giam_gia,tong_thanh_toan,trang_thai)
+    VALUES ('HD-M1-PT2',@ngay,'HV-M1-TEST2','CN01',@nv,0,0,0,'da_thanh_toan');
+    INSERT dbo.chi_tiet_hoa_don(ma_cthd,ma_hd,stt,loai_dong,ma_goi,so_luong,don_gia,thanh_tien)
+    VALUES ('CT-M1-PT2','HD-M1-PT2',1,'goi','GOI06',1,0,0);
+    INSERT dbo.dang_ky_goi(ma_dk,ma_hv,ma_goi,ma_cthd,ma_cn,ngay_bat_dau,ngay_het_han,trang_thai,so_buoi_pt_con_lai)
+    VALUES ('DK-M1-PT2','HV-M1-TEST2','GOI06','CT-M1-PT2','CN01',@ngay,@het,'con_hieu_luc',11);
+    INSERT dbo.khung_pt(ma_nv,ma_cn,ngay,gio_bat_dau)
+    VALUES ('HLV-M1-TEST2','CN01',@ngay,@gio_qua),('HLV-M1-TEST2','CN01',@ngay,@gio_sau);
+    INSERT dbo.lich_hen_pt(ma_lich,ma_dk,ma_cn,ma_nv,ngay_hen,gio_bat_dau,trang_thai,ma_khung)
+    SELECT CASE WHEN gio_bat_dau=@gio_qua THEN 'LH-M1-QUA2' ELSE 'LH-M1-SAU2' END,
+           'DK-M1-PT2',ma_cn,ma_nv,ngay,gio_bat_dau,'da_dat',ma_khung
+    FROM dbo.khung_pt WHERE ma_nv='HLV-M1-TEST2' AND ngay=@ngay;
+    BEGIN TRY
+        EXEC dbo.sp_bao_luu_goi 'DK-M1-PT2',0;
+    END TRY
+    BEGIN CATCH
+        SET @loi=ERROR_NUMBER();
+    END CATCH;
+    IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+    IF @loi<>51012 THROW 51909,N'M1 bảo lưu phải bị chặn khi còn buổi đã bắt đầu chưa ghi kết quả.',1;
+    IF EXISTS (SELECT 1 FROM dbo.hoi_vien WHERE ma_hv='HV-M1-TEST2') THROW 51910,N'M1 ca 9 phải không để lại dữ liệu.',1;
+    PRINT N'M1 đạt 9/9 ca.';
+END
+ELSE PRINT N'M1 đạt 7/7 ca; BỎ QUA 2 ca bảo lưu có lịch PT do giờ hiện tại ngoài 06-20.';
 GO
 
