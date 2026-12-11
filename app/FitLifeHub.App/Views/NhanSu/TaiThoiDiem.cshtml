@@ -1,4 +1,4 @@
-<h2>Nhân viên thuộc chi nhánh nào tại ngày T (VĐ5)</h2>
+<h2>Nhân viên thuộc chi nhánh nào tại ngày T</h2>
 <form class="inline" method="get" asp-action="TaiThoiDiem">
     <div><label>Mã nhân viên</label><input name="maNv" value="@ViewBag.MaNv" placeholder="NV0007" /></div>
     <div><label>Ngày</label><input type="date" name="ngay" value="@((ViewBag.Ngay as DateOnly?)?.ToString("yyyy-MM-dd"))" /></div>
