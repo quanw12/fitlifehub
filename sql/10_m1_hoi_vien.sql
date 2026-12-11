@@ -90,7 +90,7 @@ BEGIN
     SET @luc = SYSDATETIME();
     SET @ngay = CONVERT(DATE,@luc);
     -- Đóng lượt bỏ quên khi sang ngày mới, để lần đến tiếp theo vẫn mở được cổng.
-    UPDATE dbo.check_in SET thoi_gian_ra = CONVERT(DATETIME2(0),@ngay)
+    UPDATE dbo.check_in SET thoi_gian_ra = CONVERT(DATETIME2(0),DATEADD(DAY,1,CONVERT(DATE,thoi_gian_vao)))
     WHERE ma_hv = @ma_hv AND ket_qua = 'hop_le' AND thoi_gian_ra IS NULL
       AND thoi_gian_vao < CONVERT(DATETIME2(0),@ngay);
     IF NOT EXISTS (SELECT 1 FROM dbo.check_in WHERE ma_hv = @ma_hv AND thoi_gian_vao = @luc)
@@ -182,7 +182,9 @@ BEGIN
         WHERE ma_dk=@ma_dk AND trang_thai='con_hieu_luc' AND @ngay BETWEEN ngay_bat_dau AND ngay_het_han;
         IF @@ROWCOUNT=0 THROW 51010,N'Chỉ bảo lưu gói còn hiệu lực.',1;
         UPDATE dbo.lich_hen_pt SET trang_thai='hoi_vien_huy',thoi_gian_huy=@luc
-        WHERE ma_dk=@ma_dk AND trang_thai='da_dat' AND ngay_hen>=@ngay;
+        -- Buổi đã bắt đầu trong ngày giữ da_dat để HLV ghi kết quả.
+        WHERE ma_dk=@ma_dk AND trang_thai='da_dat'
+          AND (ngay_hen>@ngay OR (ngay_hen=@ngay AND gio_bat_dau>CONVERT(TIME(0),@luc)));
     END;
     COMMIT TRANSACTION;
 END;

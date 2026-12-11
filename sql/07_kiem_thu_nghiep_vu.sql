@@ -92,6 +92,15 @@ END TRY BEGIN CATCH
 END CATCH;
 INSERT @kq SELECT N'RB-Q03 từ chối thì giai đoạn cũ còn nguyên', CASE WHEN COUNT(*) = 2 AND SUM(CASE WHEN den_ngay IS NULL THEN 1 ELSE 0 END) = 1 THEN 'DAT' ELSE 'KHONG DAT' END, CONCAT(COUNT(*), N' giai đoạn') FROM dbo.lich_su_cong_tac WHERE ma_nv = 'NVTEST';
 
+/* Điều chuyển với ngày hiệu lực tương lai (hôm nay + 7) phải bị từ chối; giai đoạn cũ không đổi. */
+DECLARE @ngay_tuong_lai DATE = DATEADD(DAY,7,CONVERT(DATE,SYSDATETIME()));
+BEGIN TRY
+    EXEC dbo.sp_dieu_chuyen_nv 'NVTEST', 'CN02', @ngay_tuong_lai, 'LSTEST5';
+    INSERT @kq VALUES (N'Điều chuyển tương lai bị từ chối', 'KHONG DAT', N'Không báo lỗi');
+END TRY BEGIN CATCH
+    INSERT @kq VALUES (N'Điều chuyển tương lai bị từ chối', CASE WHEN ERROR_NUMBER() = 50506 THEN 'DAT' ELSE 'KHONG DAT' END, ERROR_MESSAGE());
+END CATCH;
+
 /* RB-Q19 cho nghỉ việc. */
 BEGIN TRY
     EXEC dbo.sp_nghi_viec_nv 'NVTEST', '2026-12-01';
@@ -201,6 +210,6 @@ DELETE dbo.nhan_vien WHERE ma_nv = 'NVTEST';
 
 SELECT stt, ket_qua, ca, chi_tiet FROM @kq ORDER BY stt;
 SELECT tong = COUNT(*), dat = SUM(CASE WHEN ket_qua = 'DAT' THEN 1 ELSE 0 END) FROM @kq;
-IF (SELECT COUNT(*) FROM @kq) <> 24 OR EXISTS (SELECT 1 FROM @kq WHERE ket_qua <> 'DAT')
-    THROW 50590, N'Kiểm thử mảng Nhân sự, Tồn kho và PT chưa đạt đủ 24 ca.', 1;
+IF (SELECT COUNT(*) FROM @kq) <> 25 OR EXISTS (SELECT 1 FROM @kq WHERE ket_qua <> 'DAT')
+    THROW 50590, N'Kiểm thử mảng Nhân sự, Tồn kho và PT chưa đạt đủ 25 ca.', 1;
 GO

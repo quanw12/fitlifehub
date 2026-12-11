@@ -38,7 +38,7 @@ Dữ liệu sinh bằng T-SQL với hàm `seed.rng`, nên mọi lần chạy cho
 
 ## 4. Kịch bản K7 và K8
 
-K7: kiểm tra hoa hồng trước và sau ngày điều chuyển. Lịch còn đặt ở chi nhánh cũ phải chặn điều chuyển hoặc nghỉ việc. `07_kiem_thu_nghiep_vu.sql` đạt 24/24 ca trên CSDL thử sau khi cập nhật khóa ngoại.
+K7: kiểm tra hoa hồng trước và sau ngày điều chuyển. Lịch còn đặt ở chi nhánh cũ phải chặn điều chuyển hoặc nghỉ việc. `07_kiem_thu_nghiep_vu.sql` đạt 25/25 ca trên CSDL thử sau khi cập nhật khóa ngoại.
 
 K8: `sp_ghi_bien_dong_ton` trừ tồn bằng một lệnh UPDATE có điều kiện `so_luong + @thay_doi >= 0`. Hai quầy bán món cuối thì lệnh sau không khớp dòng và báo hết hàng. Thử 10 vòng hai phiên song song: mỗi vòng đúng một phiên thành công, tồn về 0, một dòng nhật ký.
 

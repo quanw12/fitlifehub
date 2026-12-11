@@ -7,11 +7,14 @@ namespace FitLifeHub.App.Controllers;
 
 internal static class Ky
 {
-    /// <summary>Mặc định xem tháng liền trước.</summary>
+    /// <summary>Mặc định xem tháng liền trước; tháng ngoài 01/2000-12/2100 thì trả tháng hiện tại.</summary>
     public static DateOnly DauThang(DateOnly? ngay)
     {
         var h = ngay ?? DateOnly.FromDateTime(DateTime.Today).AddMonths(-1);
-        return new DateOnly(h.Year, h.Month, 1);
+        var dau = new DateOnly(h.Year, h.Month, 1);
+        if (dau < new DateOnly(2000, 1, 1) || dau > new DateOnly(2100, 12, 1))
+            dau = new DateOnly(DateTime.Today.Year, DateTime.Today.Month, 1);
+        return dau;
     }
 }
 
