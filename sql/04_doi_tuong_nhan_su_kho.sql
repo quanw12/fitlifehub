@@ -107,6 +107,7 @@ BEGIN
         IF @ngay <= @tu THROW 50504, N'Ngày điều chuyển phải sau ngày bắt đầu giai đoạn hiện tại.', 1;
         IF EXISTS (SELECT 1 FROM dbo.lich_hen_pt WHERE ma_nv = @ma_nv AND ma_cn = @cn_cu AND trang_thai = 'da_dat' AND ngay_hen >= @ngay)
             THROW 50505, N'RB-Q19: HLV còn lịch PT đã đặt từ ngày hiệu lực ở chi nhánh cũ.', 1;
+        IF @ngay > CONVERT(DATE, SYSDATETIME()) THROW 50506, N'Chỉ ghi nhận điều chuyển có hiệu lực từ hôm nay trở về trước; chưa hỗ trợ đặt lịch điều chuyển tương lai.', 1;
 
         /* Khung chưa có lịch ở chi nhánh cũ không còn được mở sau ngày điều chuyển. */
         UPDATE dbo.khung_pt SET dang_mo = 0
