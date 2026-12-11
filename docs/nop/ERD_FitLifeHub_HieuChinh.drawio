@@ -606,10 +606,10 @@
           <mxGeometry height="18" width="204" x="13" y="73" as="geometry" />
         </mxCell>
         <mxCell id="chi_tiet_hoa_don" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#42526a;strokeWidth=1.45;" value="" vertex="1">
-          <mxGeometry height="120" width="230" x="1280" y="900" as="geometry" />
+          <mxGeometry height="140" width="230" x="1280" y="900" as="geometry" />
         </mxCell>
         <mxCell id="chi_tiet_hoa_don-in" parent="chi_tiet_hoa_don" style="fillColor=none;strokeColor=#242424;strokeWidth=1.15;pointerEvents=0;" value="" vertex="1">
-          <mxGeometry height="112" width="222" x="4" y="4" as="geometry" />
+          <mxGeometry height="132" width="222" x="4" y="4" as="geometry" />
         </mxCell>
         <mxCell id="chi_tiet_hoa_don-head" parent="chi_tiet_hoa_don" style="html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=17;fontColor=#784e14;fontStyle=1;fillColor=#fff2d9;strokeColor=none;spacingLeft=8;" value="Chi tiết hóa đơn" vertex="1">
           <mxGeometry height="25" width="220" x="5" y="5" as="geometry" />
@@ -628,6 +628,9 @@
         </mxCell>
         <mxCell id="chi_tiet_hoa_don-a3" parent="chi_tiet_hoa_don" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=14;fontColor=#191919;" value="[Thành tiền]" vertex="1">
           <mxGeometry height="18" width="204" x="13" y="91" as="geometry" />
+        </mxCell>
+        <mxCell id="chi_tiet_hoa_don-a4" parent="chi_tiet_hoa_don" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=14;fontColor=#191919;" value="Loại dòng" vertex="1">
+          <mxGeometry height="18" width="204" x="13" y="109" as="geometry" />
         </mxCell>
         <mxCell id="dong_goi" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#42526a;strokeWidth=1.45;" value="" vertex="1">
           <mxGeometry height="70" width="230" x="40" y="1110" as="geometry" />
@@ -1090,6 +1093,9 @@
         </mxCell>
         <mxCell id="chi_tiet_hoa_don-a3" parent="chi_tiet_hoa_don" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=14;fontColor=#191919;" value="[Thành tiền]" vertex="1">
           <mxGeometry height="18" width="204" x="13" y="91" as="geometry" />
+        </mxCell>
+        <mxCell id="chi_tiet_hoa_don-a4" parent="chi_tiet_hoa_don" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=14;fontColor=#191919;" value="Loại dòng" vertex="1">
+          <mxGeometry height="18" width="204" x="13" y="109" as="geometry" />
         </mxCell>
         <mxCell id="dong_goi" parent="1" style="rounded=0;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#42526a;strokeWidth=1.45;" value="" vertex="1">
           <mxGeometry height="70" width="230" x="410" y="850" as="geometry" />
@@ -1886,6 +1892,9 @@
         </mxCell>
         <mxCell id="chi_tiet_hoa_don-a3" parent="chi_tiet_hoa_don" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=14;fontColor=#191919;" value="[Thành tiền]" vertex="1">
           <mxGeometry height="18" width="204" x="13" y="91" as="geometry" />
+        </mxCell>
+        <mxCell id="chi_tiet_hoa_don-a4" parent="chi_tiet_hoa_don" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=nowrap;spacing=0;fontFamily=Segoe UI;fontSize=14;fontColor=#191919;" value="Loại dòng" vertex="1">
+          <mxGeometry height="18" width="204" x="13" y="109" as="geometry" />
         </mxCell>
         <mxCell id="spec_ct" parent="1" style="ellipse;html=1;fillColor=#ffffff;strokeColor=#202020;strokeWidth=1.45;fontFamily=Segoe UI;fontSize=20;" value="d" vertex="1">
           <mxGeometry height="60" width="60" x="730" y="930" as="geometry" />
