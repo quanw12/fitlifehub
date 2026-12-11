@@ -62,8 +62,8 @@ public class TonKhoRepository(ISqlDb db)
     public Task<DataTable> BanChay(string maCn, DateOnly tu, DateOnly den) => db.QueryAsync(
         @"SELECT TOP (10) n.ma_sp, p.ten_sp, so_ban = -SUM(n.so_luong_thay_doi), doanh_thu = -SUM(n.so_luong_thay_doi * n.don_gia)
             FROM dbo.nhat_ky_ton_kho n JOIN dbo.san_pham p ON p.ma_sp = n.ma_sp
-           WHERE n.loai_gd = 'xuat_ban' AND n.ma_cn = @ma_cn AND n.thoi_gian_gd >= CAST(@tu AS DATETIME2(0)) AND n.thoi_gian_gd < CAST(@den AS DATETIME2(0))
-           GROUP BY n.ma_sp, p.ten_sp ORDER BY so_ban DESC",
+           WHERE n.loai_gd IN ('xuat_ban', 'hoan_huy') AND n.ma_cn = @ma_cn AND n.thoi_gian_gd >= CAST(@tu AS DATETIME2(0)) AND n.thoi_gian_gd < CAST(@den AS DATETIME2(0))
+           GROUP BY n.ma_sp, p.ten_sp HAVING -SUM(n.so_luong_thay_doi) > 0 ORDER BY so_ban DESC",
         p => { p.Ma("@ma_cn", maCn); p.ThoiDiem("@tu", tu); p.ThoiDiem("@den", den); });
 }
 

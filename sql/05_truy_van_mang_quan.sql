@@ -22,14 +22,15 @@ GO
 --@id QM04 | Trung bình, 12 báo cáo/ngày (QT-F14) | Top 10 sản phẩm bán chạy của chi nhánh trong tháng
 SELECT TOP (10) n.ma_sp, p.ten_sp, so_ban = -SUM(n.so_luong_thay_doi), doanh_thu = -SUM(n.so_luong_thay_doi * n.don_gia)
 FROM dbo.nhat_ky_ton_kho n JOIN dbo.san_pham p ON p.ma_sp = n.ma_sp
-WHERE n.loai_gd = 'xuat_ban' AND n.ma_cn = 'CN03' AND n.thoi_gian_gd >= CAST('2026-06-01' AS DATETIME2(0)) AND n.thoi_gian_gd < CAST('2026-07-01' AS DATETIME2(0))
+WHERE n.loai_gd IN ('xuat_ban', 'hoan_huy') AND n.ma_cn = 'CN03' AND n.thoi_gian_gd >= CAST('2026-06-01' AS DATETIME2(0)) AND n.thoi_gian_gd < CAST('2026-07-01' AS DATETIME2(0))
 GROUP BY n.ma_sp, p.ten_sp
+HAVING -SUM(n.so_luong_thay_doi) > 0
 ORDER BY so_ban DESC;
 GO
 --@id QM05 | Thấp, 1-2 lần/tháng (QT-F14) | Doanh thu hàng hóa theo chi nhánh trong quý
 SELECT n.ma_cn, doanh_thu = -SUM(n.so_luong_thay_doi * n.don_gia)
 FROM dbo.nhat_ky_ton_kho n
-WHERE n.loai_gd = 'xuat_ban' AND n.thoi_gian_gd >= CAST('2026-04-01' AS DATETIME2(0)) AND n.thoi_gian_gd < CAST('2026-07-01' AS DATETIME2(0))
+WHERE n.loai_gd IN ('xuat_ban', 'hoan_huy') AND n.thoi_gian_gd >= CAST('2026-04-01' AS DATETIME2(0)) AND n.thoi_gian_gd < CAST('2026-07-01' AS DATETIME2(0))
 GROUP BY n.ma_cn
 ORDER BY n.ma_cn;
 GO

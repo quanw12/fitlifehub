@@ -21,7 +21,7 @@ Dữ liệu sinh bằng T-SQL với hàm `seed.rng`, nên mọi lần chạy cho
 | QT-F09 Xem tồn theo chi nhánh | 400–800/ngày | Bảng nhỏ, tìm theo `ma_cn` | `ix_ton_kho_cn`, lợi ích nhỏ |
 | QT-F02 Nhân sự đang làm | 40–80/ngày | Đọc cột dẫn xuất `ma_cn_hien_tai` | `ix_nhan_vien_cn_hien_tai` lọc |
 | QT-F14 Thẻ kho | 12 báo cáo/ngày | Lọc sản phẩm, chi nhánh, khoảng ngày | `ix_nktk_sp_cn_tg` bao phủ |
-| QT-F14 Bán chạy, doanh thu hàng hóa | 12 báo cáo/ngày | Chỉ đọc dòng `xuat_ban` theo kỳ | `ix_nktk_xuat_ban_tg` lọc |
+| QT-F14 Bán chạy, doanh thu hàng hóa | 12 báo cáo/ngày | Đọc dòng `xuat_ban` và `hoan_huy` theo kỳ (trừ hàng của hóa đơn đã hủy) | `ix_nktk_xuat_ban_tg` lọc |
 | QT-F07 PT ở chi nhánh nào tại ngày T | 1–2 lần/tháng, 4.500–12.000 buổi | Khoảng hiệu lực | Inline TVF, `ix_lsct_nv_khoang` |
 | PT-RB19 Hoa hồng theo tháng | 1–2 lần/tháng | Nối khoảng ngày với buổi dạy | Viết lại truy vấn, `ix_buoi_day_pt_hlv_tg` |
 | QT-F11 Bán lẻ | 200–400 dòng/ngày | Ghi đồng thời trên cùng dòng tồn | UPDATE có điều kiện, khóa dòng |

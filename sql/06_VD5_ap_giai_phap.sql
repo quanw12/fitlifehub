@@ -23,8 +23,8 @@ CREATE INDEX ix_ton_kho_cn ON dbo.ton_kho(ma_cn) INCLUDE (so_luong, muc_canh_bao
 /* Thẻ kho một sản phẩm tại một chi nhánh theo khoảng ngày. */
 CREATE INDEX ix_nktk_sp_cn_tg ON dbo.nhat_ky_ton_kho(ma_sp, ma_cn, thoi_gian_gd) INCLUDE (loai_gd, so_luong_thay_doi, don_gia, ma_hd);
 
-/* Bán chạy và doanh thu hàng hóa theo kỳ: chỉ mục lọc chỉ giữ dòng xuat_ban. */
-CREATE INDEX ix_nktk_xuat_ban_tg ON dbo.nhat_ky_ton_kho(thoi_gian_gd) INCLUDE (ma_cn, ma_sp, so_luong_thay_doi, don_gia) WHERE loai_gd = 'xuat_ban';
+/* Bán chạy và doanh thu hàng hóa theo kỳ: chỉ mục lọc giữ dòng xuat_ban và hoan_huy để trừ hàng của hóa đơn đã hủy. */
+CREATE INDEX ix_nktk_xuat_ban_tg ON dbo.nhat_ky_ton_kho(thoi_gian_gd) INCLUDE (ma_cn, ma_sp, so_luong_thay_doi, don_gia) WHERE loai_gd IN ('xuat_ban', 'hoan_huy');
 GO
 UPDATE STATISTICS dbo.lich_su_cong_tac WITH FULLSCAN;
 UPDATE STATISTICS dbo.buoi_day_pt WITH FULLSCAN;

@@ -43,7 +43,7 @@ Tỷ lệ sai phụ thuộc số lượt điều chuyển trong dữ liệu mô 
 | `ix_buoi_day_pt_hlv_tg` (PT-KT08) | `ma_nv, thoi_gian_bd_thuc_te` | `ma_cn, ket_qua` | 4.296 KB |
 | `ix_lsct_nv_khoang` | `ma_nv, tu_ngay DESC` | `ma_cn, den_ngay, chuc_vu` | 48 KB |
 | `ix_nktk_sp_cn_tg` | `ma_sp, ma_cn, thoi_gian_gd` | `loai_gd, so_luong_thay_doi, don_gia, ma_hd` | 5.544 KB |
-| `ix_nktk_xuat_ban_tg` (lọc `xuat_ban`) | `thoi_gian_gd` | `ma_cn, ma_sp, so_luong_thay_doi, don_gia` | 3.480 KB |
+| `ix_nktk_xuat_ban_tg` (lọc `xuat_ban`, `hoan_huy`) | `thoi_gian_gd` | `ma_cn, ma_sp, so_luong_thay_doi, don_gia` | 3.528 KB |
 | `ix_nhan_vien_cn_hien_tai` (lọc) | `ma_cn_hien_tai` | `ho_ten, chuc_vu, sdt` | 40 KB |
 | `ix_ton_kho_cn` | `ma_cn` | `so_luong, muc_canh_bao` | 40 KB |
 
