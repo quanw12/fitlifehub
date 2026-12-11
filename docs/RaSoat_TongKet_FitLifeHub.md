@@ -1,6 +1,6 @@
 # Rà soát đồ án FitLifeHub
 
-> Số liệu trong biên bản (25 bảng, 38 FK, 12 phép kiểm, 21/21 ca) là của commit `692b6bc` ngày 30/11. Bản tích hợp có 27 bảng dbo, 46 FK, 23 phép đối soát ở sql/99 và 24/24 ca ở sql/07; ba lỗi ở mục 4 đã được sửa. ERD hiện có 5 trang; trang lược đồ logic đã bỏ, xem docs/LUOC_DO_TICH_HOP.md.
+> Số liệu trong biên bản (25 bảng, 38 FK, 12 phép kiểm, 21/21 ca) là của commit `692b6bc` ngày 30/11. Bản tích hợp có 27 bảng dbo, 46 FK, 23 phép đối soát ở sql/99 và 25/25 ca ở sql/07; ba lỗi ở mục 4 đã được sửa. ERD hiện có 5 trang; trang lược đồ logic đã bỏ, xem docs/LUOC_DO_TICH_HOP.md.
 
 Đây là bản rà soát ngày 30/11/2026. Trạng thái cài đặt và kết quả kiểm thử mới nằm trong [hồ sơ tổng kết](nop/README.md).
 

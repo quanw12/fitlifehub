@@ -4,7 +4,7 @@ Ngày 02/12/2026 · SQL Server 2025 Express, ODBC Driver 18, .NET SDK 8.0.428. B
 
 | Phạm vi | Kết quả | Cách chạy lại |
 |---|---|---|
-| M1 | 8/8. Kiểm sai chi nhánh, một lượt vào đang mở, lượt ra, lấp đầy, bảo lưu và mở lại, lượt vào bỏ quên đóng lúc 00:00 ngày kế tiếp, bảo lưu giữ buổi PT đã bắt đầu trong ngày. | `sql/12_kiem_thu_m1.sql` |
+| M1 | 9/9 (ca bảo lưu có lịch PT chỉ dựng được khi chạy trong khung 06–20 giờ; ngoài khung script báo 7/7 và ghi rõ BỎ QUA). Kiểm sai chi nhánh, một lượt vào đang mở, lượt ra, lấp đầy, bảo lưu và mở lại, lượt vào bỏ quên đóng lúc 00:00 ngày kế tiếp, bảo lưu hủy buổi chưa tới, bị chặn khi còn buổi đã bắt đầu chưa ghi kết quả. | `sql/12_kiem_thu_m1.sql` |
 | M2 và luồng liên mảng | Hai người đặt một khung chỉ có một người thắng. Sai chi nhánh bị chặn. Hủy và bảo lưu trả khung. Ghi kết quả chỉ trừ một lượt, đánh giá đúng người tham dự. | `tools/kiem_thu_lien_mang.py` |
 | M3 | 10/10. Kiểm giá khác nhau giữa chi nhánh, đơn giá hóa đơn giữ nguyên khi đổi giá, giảm giá, xuất hàng, thanh toán lặp, cấp gói, điểm, doanh thu và hoàn hủy. Kiểm thêm từ chối gói ngừng bán hoặc dịch vụ chưa bắt đầu và hai thanh toán đồng thời. | `sql/23_kiem_thu_m3.sql` và `tools/kiem_thu_lien_mang.py` |
 | M4 | 25/25 (gồm chặn điều chuyển có hiệu lực tương lai). Hai quầy bán món cuối đạt 10/10 vòng. Mỗi vòng tồn về 0 và có một dòng xuất. | `sql/07_kiem_thu_nghiep_vu.sql` và `tools/test_ban_dong_thoi.sh` |
